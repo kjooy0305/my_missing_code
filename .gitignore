@@ -1,4 +1,7 @@
-dist/
 __pycache__/
 *.pyc
 .DS_Store
+Thumbs.db
+
+# dist/ 는 일부러 커밋한다 — 저장소에서 바로 다운로드할 수 있게 하기 위해.
+# 팩을 수정한 뒤에는 python3 tools/build.py 를 다시 돌려 zip 을 갱신하고 커밋할 것.

@@ -8,6 +8,39 @@
 
 ---
 
+## ⬇ 바로 다운로드 (빌드 불필요)
+
+zip 으로 이미 묶여 있습니다. **다운로드해서 폴더에 넣기만 하면 끝**입니다.
+
+| 무엇 | 다운로드 | 넣는 곳 |
+|---|---|---|
+| **데이터팩** | [study_room_datapack.zip](https://github.com/kjooy0305/mindcraft_study/releases/latest/download/study_room_datapack.zip) | `<월드 폴더>/datapacks/` |
+| **리소스팩** | [study_room_resourcepack.zip](https://github.com/kjooy0305/mindcraft_study/releases/latest/download/study_room_resourcepack.zip) | `<.minecraft>/resourcepacks/` |
+
+> 위 링크는 항상 **최신 릴리즈**를 받습니다.
+> 저장소에서 직접 받으려면 [`dist/`](dist/) 폴더의 파일을 열고 **Download raw file** 을 누르세요.
+> 전체 릴리즈 목록: [Releases](https://github.com/kjooy0305/mindcraft_study/releases)
+
+### 설치 3단계
+
+1. **데이터팩** zip 을 `<월드 폴더>/datapacks/` 에 넣습니다 — **압축을 풀지 마세요.**
+2. **리소스팩** zip 을 `<.minecraft>/resourcepacks/` 에 넣고 게임 설정에서 켭니다 (선택 — 없어도 기능은 다 작동).
+3. 게임에서:
+   ```mcfunction
+   /reload
+   /function study:lesson/menu
+   ```
+
+**월드 폴더 찾기**: 게임의 월드 목록 → 월드 선택 → **[편집] → [월드 폴더 열기]**
+또는 `%appdata%\.minecraft\saves\<월드이름>` (Windows) /
+`~/Library/Application Support/minecraft/saves/<월드이름>` (macOS) /
+`~/.minecraft/saves/<월드이름>` (Linux)
+
+> **버전 경고가 떠도 대부분 그냥 작동합니다.** `supported_formats` 범위를 넓게 잡아 두었습니다.
+> 그래도 정확히 맞추고 싶거나 뭔가 안 되면 [VERSION.md](VERSION.md) 를 보세요.
+
+---
+
 ## 0. 먼저 읽을 것 — 버전 이야기
 
 > 대상 버전은 **26.2** 로 가정했습니다. 다만 이 저장소는 **1.21.x 계열 문법**으로 작성되어 있고,
@@ -20,7 +53,9 @@
 
 ---
 
-## 1. 5분 설치
+## 1. 직접 빌드하기 (수정해서 쓸 때)
+
+zip 만 받아 쓸 거면 이 절은 건너뛰세요. **내용을 고쳐서 쓰려면** 이렇게 합니다.
 
 ```bash
 # 1) 저장소 받기
@@ -137,8 +172,11 @@ mindcraft_study/
 │   ├── bdengine_import.py      BDEngine → 데이터팩 함수 변환
 │   ├── set_pack_format.py      버전 맞추기
 │   └── gen_textures.py         텍스처 생성
+├── dist/                       ← 빌드된 zip (바로 다운로드용)
+│   ├── study_room_datapack.zip
+│   └── study_room_resourcepack.zip
 ├── examples/                   구버전 방식 등 참고 자료
-└── docs/                       14개 문서
+└── docs/                       15개 문서
 ```
 
 ---
