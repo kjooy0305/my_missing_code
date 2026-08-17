@@ -9,7 +9,6 @@
 # ── 체력을 점수로 가져와 보스바에 반영 ──────────────────────
 # execute store result score ... run data get ... 이 "NBT → 점수" 변환의 표준 방법.
 execute store result score #boss_hp study.hp run data get entity @s Health 1
-bossbar set study:boss value #boss_hp
 execute store result bossbar study:boss value run scoreboard players get #boss_hp study.hp
 
 # ── 페이즈 전환 (체력 비율에 따라) ──────────────────────────

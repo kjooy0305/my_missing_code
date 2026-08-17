@@ -17,6 +17,14 @@ scoreboard players remove @a[scores={study.cd1=1..}] study.cd1 1
 scoreboard players remove @a[scores={study.cd2=1..}] study.cd2 1
 scoreboard players remove @a[scores={study.cd3=1..}] study.cd3 1
 
+# 조합 스킬: 웅크린 상태에서 점프 → 돌진
+# 두 가지 입력(통계 + predicate)을 AND 로 묶는 예시
+execute as @a[scores={study.jump=1..},tag=study.initialized] at @s if predicate study:is_sneaking run function study:rpg/skill_dash
+scoreboard players set @a[scores={study.jump=1..}] study.jump 0
+
+# 사망 감지 (deathCount 목표가 올라간 플레이어)
+execute as @a[scores={study.deaths=1..},tag=study.initialized] run function study:rpg/on_death
+
 # 커스텀 아이템 우클릭 감지 (사용 횟수가 1 이상인 플레이어만)
 execute as @a[scores={study.use.carrot_on_a_stick=1..}] at @s run function study:item/detect
 execute as @a[scores={study.use.warped_fungus_on_a_stick=1..}] at @s run function study:item/detect
@@ -25,6 +33,9 @@ execute as @a[scores={study.use.stick=1..}] at @s run function study:item/detect
 
 # 보스가 살아있으면 보스 로직
 execute as @e[type=zombie,tag=study.boss,limit=1] at @s run function study:mob/boss_tick
+
+# 커스텀 투사체 (marker 기반). 없으면 셀렉터가 아무것도 안 잡으니 부하가 거의 없다.
+execute as @e[type=marker,tag=study.proj] at @s run function study:mob/proj_tick
 
 # 커스텀 블록(마법 램프) 파티클
 execute as @e[type=item_display,tag=study.lamp] at @s run function study:block/tick_lamp
