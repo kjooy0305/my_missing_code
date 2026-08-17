@@ -1,0 +1,24 @@
+{
+  "parent": "study:root",
+  "display": {
+    "icon": { "id": "minecraft:sea_lantern", "count": 1 },
+    "title": { "text": "첫 커스텀 블록", "color": "yellow" },
+    "description": { "text": "마법 램프를 설치했다", "color": "gray" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "used_placer": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:stick",
+          "predicates": {
+            "minecraft:custom_data": { "study_id": "lamp_placer" }
+          }
+        }
+      }
+    }
+  }
+}

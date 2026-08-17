@@ -1,0 +1,8 @@
+{
+  "item.minecraft.carrot_on_a_stick": "마법 지팡이",
+  "item.minecraft.warped_fungus_on_a_stick": "건축 지팡이",
+  "block.minecraft.command_block": "커맨드 블록 (임펄스)",
+  "block.minecraft.repeating_command_block": "커맨드 블록 (리피팅)",
+  "block.minecraft.chain_command_block": "커맨드 블록 (체인)",
+  "block.minecraft.structure_block": "구조물 블록"
+}

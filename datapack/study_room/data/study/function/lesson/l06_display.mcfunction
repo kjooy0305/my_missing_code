@@ -1,0 +1,38 @@
+# study:lesson/l06_display — 디스플레이 엔티티 & BDEngine
+tellraw @s [{"text":"\n▬▬▬ 6. 디스플레이 엔티티 & BDEngine ▬▬▬","color":"green","bold":true}]
+tellraw @s [{"text":"3종류 (1.19.4+)","color":"gold","bold":true}]
+tellraw @s [{"text":"  block_display","color":"yellow"},{"text":"  블록 모양을 표시. 건축·조형에 최적","color":"gray"}]
+tellraw @s [{"text":"  item_display","color":"yellow"},{"text":"   아이템 모양. 리소스팩 커스텀 모델과 조합 = 무한한 형태","color":"gray"}]
+tellraw @s [{"text":"  text_display","color":"yellow"},{"text":"   글자 표시. 이름표·홀로그램·UI","color":"gray"}]
+tellraw @s [{"text":"  ※ 충돌 없음, 물리 없음, 렌더링 전용. 매우 가볍다 (방어구 거치대보다 훨씬)","color":"gray"}]
+
+tellraw @s [{"text":"transformation — 4개 값의 조합","color":"gold","bold":true}]
+tellraw @s [{"text":"  translation","color":"yellow"},{"text":"    위치 이동 [x,y,z]","color":"gray"}]
+tellraw @s [{"text":"  scale","color":"yellow"},{"text":"          크기 [x,y,z]  (음수를 넣으면 뒤집힌다)","color":"gray"}]
+tellraw @s [{"text":"  left_rotation","color":"yellow"},{"text":"  회전 (쿼터니언 [x,y,z,w] 또는 축-각 [x,y,z,각도])","color":"gray"}]
+tellraw @s [{"text":"  right_rotation","color":"yellow"},{"text":" 크기 조절 후 적용되는 2차 회전","color":"gray"}]
+tellraw @s [{"text":"  회전 없음 = [0f,0f,0f,1f]  ← w가 1이어야 한다. 0으로 두면 안 보인다!","color":"red"}]
+
+tellraw @s [{"text":"애니메이션의 비밀","color":"gold","bold":true}]
+tellraw @s [{"text":"  interpolation_duration","color":"yellow"},{"text":" 보간 시간(틱). 이걸 넣으면 부드러워진다","color":"gray"}]
+tellraw @s [{"text":"  start_interpolation","color":"yellow"},{"text":"   보간 시작 시점 (0 = 지금)","color":"gray"}]
+tellraw @s [{"text":"  teleport_duration","color":"yellow"},{"text":"     이동 보간 (엔티티가 움직일 때)","color":"gray"}]
+tellraw @s [{"text":"  → transformation 을 바꾸기 전에 이 두 값을 먼저 설정하는 게 순서다","color":"gray"}]
+
+tellraw @s [{"text":"기타 속성","color":"gold","bold":true}]
+tellraw @s [{"text":"  billboard","color":"yellow"},{"text":" fixed / vertical / horizontal / center (항상 카메라를 향함)","color":"gray"}]
+tellraw @s [{"text":"  brightness={block:15,sky:15}","color":"yellow"},{"text":"  어두운 곳에서도 밝게 (필수급)","color":"gray"}]
+tellraw @s [{"text":"  view_range","color":"yellow"},{"text":" 보이는 거리 배수 · glow_color_override 발광 색","color":"gray"}]
+tellraw @s [{"text":"  text_display 전용: background(ARGB 정수) / alignment / line_width / see_through","color":"gray"}]
+tellraw @s [{"text":"  배경 완전 투명: background=0","color":"yellow"},{"text":"  / 반투명 검정: 1073741824","color":"gray"}]
+
+tellraw @s [{"text":"BDEngine 워크플로 (block.bdengine.app)","color":"gold","bold":true}]
+tellraw @s [{"text":"  ① 사이트에서 블록을 쌓아 모델 제작 (무료, 설치 불필요)","color":"gray"}]
+tellraw @s [{"text":"  ② Export → ","color":"gray"},{"text":"Command","color":"yellow"},{"text":" : /summon 한 줄. 짧은 모델에 최적","color":"gray"}]
+tellraw @s [{"text":"  ③ Export → ","color":"gray"},{"text":"Datapack","color":"yellow"},{"text":" : zip. 32500자 넘는 큰 모델은 필수","color":"gray"}]
+tellraw @s [{"text":"  ④ 실체는 '부모 1개 + Passengers 로 매달린 자식들'. 태그로 한 번에 관리하라","color":"gray"}]
+tellraw @s [{"text":"  ⑤ 몹에 붙이려면: ","color":"gray"},{"text":"/ride <모델> mount <몹>","color":"yellow"},{"text":"  → ModelEngine 과 같은 원리","color":"gray"}]
+tellraw @s [{"text":"  ⑥ 애니메이션은 BDEngine 에서도 만들 수 있고(Animation 탭), 데이터팩 함수로도 가능","color":"gray"}]
+
+tellraw @s [{"text":"  ▸ 실습: ","color":"dark_gray"},{"text":"[모델 소환]","color":"green","click_event":{"action":"run_command","command":"/function study:display/model_load"}},{"text":" "},{"text":"[NPC 배치]","color":"green","click_event":{"action":"run_command","command":"/function study:display/npc_spawn"}},{"text":" "},{"text":"[모델 제거]","color":"gray","click_event":{"action":"run_command","command":"/kill @e[tag=study.model]"}}]
+tellraw @s [{"text":"  ▸ 다음: ","color":"dark_gray"},{"text":"[7. 커스텀 몹·보스]","color":"red","click_event":{"action":"run_command","command":"/function study:lesson/l07_mobs"}},{"text":"   "},{"text":"[메뉴]","color":"gray","click_event":{"action":"run_command","command":"/function study:lesson/menu"}}]

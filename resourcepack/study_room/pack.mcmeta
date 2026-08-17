@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": [
+      { "text": "Study Room ", "color": "gold", "bold": true },
+      { "text": "— 학습용 리소스팩", "color": "gray", "bold": false }
+    ],
+    "pack_format": 46,
+    "supported_formats": { "min_inclusive": 32, "max_inclusive": 9999 }
+  }
+}

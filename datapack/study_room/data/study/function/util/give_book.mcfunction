@@ -1,0 +1,10 @@
+# study:util/give_book
+# 클릭 가능한 안내서. written_book 컴포넌트로 만든다.
+#
+# ★ written_book_content 구조 (1.20.5+)
+#   {title:"제목", author:"저자", pages:[페이지1, 페이지2, ...], resolved:true}
+#   각 페이지는 텍스트 컴포넌트. 배열로 여러 조각을 이어붙일 수 있다.
+#   ★ 1.21.5+ 는 pages 안의 각 항목을 {raw:"..."} 로 감싸야 하는 형태로 바뀌었다.
+#     오류가 나면 pages:[{raw:'[...]'}] 형태로 시도하라.
+
+give @s minecraft:written_book[minecraft:written_book_content={title:"Study Room 안내서",author:"Study",resolved:true,pages:['[{"text":"STUDY ROOM\\n\\n","color":"dark_red","bold":true},{"text":"이 책은 목차다. 항목을 누르면 해당 학습이 시작된다.\\n\\n","color":"black","bold":false},{"text":"▸ 학습 메뉴 열기\\n","color":"dark_blue","underlined":true,"click_event":{"action":"run_command","command":"/function study:lesson/menu"}},{"text":"▸ 아이템 전부 받기\\n","color":"dark_green","underlined":true,"click_event":{"action":"run_command","command":"/function study:item/give_all"}},{"text":"▸ 학습실 설치\\n","color":"dark_purple","underlined":true,"click_event":{"action":"run_command","command":"/function study:util/room_setup"}}]','[{"text":"커스텀 아이템\\n\\n","color":"dark_red","bold":true},{"text":"번개 지팡이 — 우클릭\\n건축 지팡이 — 우클릭\\n순간이동 부적 — 우클릭\\n램프 설치기 — 우클릭\\n영혼검 — 그냥 강하다\\n\\n","color":"black","bold":false},{"text":"우클릭 감지는 minecraft.used 통계로 구현했다. detect 함수를 보라.","color":"dark_gray"}]','[{"text":"보스\\n\\n","color":"dark_red","bold":true},{"text":"고대의 감시자 (체력 400)\\n3페이즈 + 하수인 소환.\\n\\n","color":"black","bold":false},{"text":"▸ 보스 소환\\n","color":"dark_red","underlined":true,"click_event":{"action":"run_command","command":"/function study:mob/summon_boss"}},{"text":"▸ 정리하기\\n","color":"dark_gray","underlined":true,"click_event":{"action":"run_command","command":"/function study:util/cleanup"}}]','[{"text":"치트 시트\\n\\n","color":"dark_red","bold":true},{"text":"/reload — 데이터팩 새로고침\\n/datapack list\\n/function <이름>\\n/scoreboard objectives list\\n/data get entity @s\\n/tag @s list\\n/execute as @e[tag=x] run ...\\n\\n","color":"black","bold":false},{"text":"F3+B 히트박스\\nF3+G 청크 경계","color":"dark_gray"}]']},minecraft:item_name={text:"Study Room 안내서",color:"gold"}]

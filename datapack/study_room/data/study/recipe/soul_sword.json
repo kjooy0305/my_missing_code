@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "study_weapons",
+  "pattern": [
+    " E ",
+    " N ",
+    " B "
+  ],
+  "key": {
+    "E": "minecraft:echo_shard",
+    "N": "minecraft:netherite_ingot",
+    "B": "minecraft:blaze_rod"
+  },
+  "result": {
+    "id": "minecraft:netherite_sword",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": { "text": "영혼검", "color": "dark_red", "bold": true },
+      "minecraft:lore": [
+        { "text": "제작으로 얻은 영혼검", "color": "gray", "italic": false }
+      ],
+      "minecraft:custom_data": { "is_study_item": true, "study_id": "sword_soul" },
+      "minecraft:enchantments": { "levels": { "minecraft:sharpness": 3 } },
+      "minecraft:unbreakable": {},
+      "minecraft:rarity": "epic"
+    }
+  }
+}

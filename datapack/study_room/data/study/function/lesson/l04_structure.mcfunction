@@ -1,0 +1,41 @@
+# study:lesson/l04_structure — 구조물 블록
+tellraw @s [{"text":"\n▬▬▬ 4. 구조물 블록 (Structure Block) ▬▬▬","color":"aqua","bold":true}]
+tellraw @s [{"text":"얻는 법: ","color":"gold"},{"text":"/give @s structure_block","color":"yellow"}]
+tellraw @s [{"text":"4가지 모드","color":"gold","bold":true}]
+tellraw @s [{"text":"  SAVE","color":"yellow"},{"text":"   영역을 지정해 .nbt 파일로 저장","color":"gray"}]
+tellraw @s [{"text":"  LOAD","color":"yellow"},{"text":"   저장한 구조물을 불러와 배치","color":"gray"}]
+tellraw @s [{"text":"  CORNER","color":"yellow"},{"text":" 큰 구조물의 반대쪽 모서리 지정 (같은 이름을 넣는다)","color":"gray"}]
+tellraw @s [{"text":"  DATA","color":"yellow"},{"text":"   구조물 안에 '데이터 마커'를 심는다 (전리품 상자 위치 등)","color":"gray"}]
+
+tellraw @s [{"text":"SAVE 하는 순서","color":"gold","bold":true}]
+tellraw @s [{"text":"  1) 건물 한쪽 바닥 옆에 구조물 블록을 놓고 SAVE 모드","color":"gray"}]
+tellraw @s [{"text":"  2) 이름 입력 — ","color":"gray"},{"text":"study:my_build","color":"yellow"},{"text":"  (네임스페이스를 붙이면 데이터팩에서 쓸 수 있다)","color":"gray"}]
+tellraw @s [{"text":"  3) 상대 좌표와 크기 입력, 또는 ","color":"gray"},{"text":"Detect","color":"yellow"},{"text":" 버튼 — CORNER 블록을 자동 인식","color":"gray"}]
+tellraw @s [{"text":"  4) Include entities 를 켜면 몹·액자·아이템도 함께 저장된다","color":"gray"}]
+tellraw @s [{"text":"  5) SAVE 클릭 → 월드 폴더/generated/<네임스페이스>/structures/이름.nbt 생성","color":"gray"}]
+tellraw @s [{"text":"  ※ 최대 크기 48x48x48. 더 크면 여러 개로 쪼개라","color":"red"}]
+
+tellraw @s [{"text":"LOAD 옵션","color":"gold","bold":true}]
+tellraw @s [{"text":"  회전 0/90/180/270 · 좌우 반전 · Integrity(0~1: 낮추면 폐허처럼 구멍이 생긴다)","color":"gray"}]
+tellraw @s [{"text":"  Seed 값으로 Integrity 결과를 고정할 수 있다","color":"gray"}]
+
+tellraw @s [{"text":"데이터팩에 넣기","color":"gold","bold":true}]
+tellraw @s [{"text":"  1) generated/.../구조물.nbt 를 데이터팩의 ","color":"gray"},{"text":"data/study/structure/","color":"yellow"},{"text":" 로 복사","color":"gray"}]
+tellraw @s [{"text":"  2) 명령으로 배치: ","color":"gray"},{"text":"/place structure study:my_build ~ ~ ~","color":"yellow"}]
+tellraw @s [{"text":"  ※ 폴더명이 1.21부터 structures → ","color":"red"},{"text":"structure","color":"yellow"},{"text":" (단수)로 바뀌었다","color":"red"}]
+
+tellraw @s [{"text":"지그소 블록 (Jigsaw) — 절차적 생성","color":"gold","bold":true}]
+tellraw @s [{"text":"  구조물끼리 '연결점'을 정의해 무작위로 이어 붙인다. 마을·요새가 이 방식이다.","color":"gray"}]
+tellraw @s [{"text":"  Target/Pool/Name 3개가 핵심: 내 이름(Name) ↔ 상대가 찾는 이름(Target)","color":"gray"}]
+tellraw @s [{"text":"  Joint: rollable(축 회전 허용) / aligned(고정)","color":"gray"}]
+tellraw @s [{"text":"  worldgen/template_pool JSON 으로 후보 목록을 만들고 ","color":"gray"},{"text":"/place jigsaw","color":"yellow"},{"text":" 로 테스트","color":"gray"}]
+
+tellraw @s [{"text":"관련 명령","color":"gold","bold":true}]
+tellraw @s [{"text":"  /place structure study:my_build ~ ~ ~","color":"yellow"}]
+tellraw @s [{"text":"  /place feature minecraft:oak ~ ~ ~","color":"yellow"},{"text":"   지형 요소(나무 등) 배치","color":"gray"}]
+tellraw @s [{"text":"  /place jigsaw study:my_pool study:start 7 ~ ~ ~","color":"yellow"}]
+tellraw @s [{"text":"  /place template study:my_build ~ ~ ~","color":"yellow"}]
+tellraw @s [{"text":"  /clone <시작> <끝> <목적지> [replace|masked|filtered] [normal|force|move]","color":"yellow"}]
+
+tellraw @s [{"text":"  ▸ 실습: ","color":"dark_gray"},{"text":"[구조물 블록 4개 받기]","color":"aqua","click_event":{"action":"run_command","command":"/give @s structure_block 4"}},{"text":" "},{"text":"[지그소 받기]","color":"aqua","click_event":{"action":"run_command","command":"/give @s jigsaw"}}]
+tellraw @s [{"text":"  ▸ 다음: ","color":"dark_gray"},{"text":"[5. 커스텀 아이템]","color":"green","click_event":{"action":"run_command","command":"/function study:lesson/l05_items"}},{"text":"   "},{"text":"[메뉴]","color":"gray","click_event":{"action":"run_command","command":"/function study:lesson/menu"}}]
