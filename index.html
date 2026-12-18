@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>잊힌 것들의 무덤</title>
+<meta name="description" content="시작했다가 멈췄거나 실수라고 여기는 프로젝트들을 모아 둔 무덤. 각자 새 탭에서 열립니다.">
+<style>
+:root{--paper:#f6f4ee;--ink:#111110;--soft:#5d5b55;--line:#11111022;--mark:#ffe46b;--card:#fffefa;--dim:#9a978f}
+@media (prefers-color-scheme:dark){:root{--paper:#111110;--ink:#f3f1ea;--soft:#a5a299;--line:#f3f1ea26;--card:#1a1a18;--dim:#6f6c64}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.6;word-break:keep-all}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(40px,8vw,88px) 20px 48px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;color:var(--soft);letter-spacing:.02em}
+h1{margin:12px 0 0;font-size:clamp(2.1rem,8vw,4rem);line-height:1.15;letter-spacing:-.045em;font-weight:900}
+h1 mark{background:linear-gradient(var(--mark),var(--mark)) 0 62%/100% 72% no-repeat;color:inherit;padding:0 .08em}
+.lead{max-width:36em;margin:18px 0 0;color:var(--soft)}
+.grid{display:grid;gap:14px;margin-top:34px}
+a.tomb{display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;align-items:center;padding:18px 20px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);color:inherit;text-decoration:none}
+a.tomb:hover,a.tomb:focus-visible{background:var(--mark);color:#111110;outline:none}
+a.tomb:hover .mono,a.tomb:hover p{color:#111110}
+.cross{font-size:1.7rem;line-height:1;grid-row:span 2;opacity:.85}
+a.tomb h2{margin:0;font-size:1.15rem;letter-spacing:-.02em}
+a.tomb p{margin:0;color:var(--soft);font-size:.92rem;grid-column:2}
+a.tomb .go{font-weight:700;grid-row:1;grid-column:3}
+footer{margin-top:40px;color:var(--dim);font-size:.84rem}
+footer a{color:inherit}
+@media (max-width:560px){a.tomb{grid-template-columns:auto 1fr}a.tomb .go{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mono">my_missing_code · kjooy0305</div>
+  <h1>잊힌 것들의 <mark>무덤</mark></h1>
+  <p class="lead">시작했다가 멈췄거나, 지금 보면 실수였다고 여기는 것들. 하나씩 눌러 보면 각자 새 탭에서 열립니다.</p>
+  <div class="grid">
+    <a class="tomb" href="drow/" target="_blank" rel="noopener"><span class="cross">✝</span><h2>drow</h2><span class="go">열기 ↗</span><p>레이어와 폴더가 있는 브라우저 그림판. 2026-08-17에 멈춤.</p></a>
+    <a class="tomb" href="mindcraft_study/" target="_blank" rel="noopener"><span class="cross">✝</span><h2>mindcraft_study</h2><span class="go">열기 ↗</span><p>마인크래프트 데이터팩·리소스팩 학습 문서 15편과 내려받을 팩. 2026-08-17에 멈춤.</p></a>
+    <a class="tomb" href="Dimensional-travel/" target="_blank" rel="noopener"><span class="cross">✝</span><h2>Dimensional-travel</h2><span class="go">열기 ↗</span><p>유니티 2D 템플릿만 올리고 멈춘 프로젝트. 무엇이었는지는 남아 있지 않음. 2026-09-04.</p></a>
+    <a class="tomb" href="i_can_do_it_game-/" target="_blank" rel="noopener"><span class="cross">✝</span><h2>i_can_do_it_game-</h2><span class="go">열기 ↗</span><p>"끝에 도달하는 이야기". 지우기 직전(2026-11-17)의 마지막 구현을 되살려 둔 것.</p></a>
+  </div>
+  <footer><a href="https://github.com/kjooy0305/my_missing_code">코드와 커밋 기록 ↗</a> · <a href="https://kjooy0305.github.io/main_home/">main_home ↗</a></footer>
+</div>
+</body>
+</html>

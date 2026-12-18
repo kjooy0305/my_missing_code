@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minecraft Study Room — 무덤</title>
+<style>
+:root{--paper:#f6f4ee;--ink:#111110;--soft:#5d5b55;--line:#11111022;--mark:#ffe46b;--card:#fffefa}
+@media (prefers-color-scheme:dark){:root{--paper:#111110;--ink:#f3f1ea;--soft:#a5a299;--line:#f3f1ea26;--card:#1a1a18}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;line-height:1.7}
+.layout{display:grid;grid-template-columns:260px 1fr;min-height:100dvh}
+nav{border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100dvh;overflow:auto}
+nav h1{font-size:1rem;margin:0 0 12px}
+nav a{display:block;padding:6px 10px;border-radius:6px;color:var(--soft);text-decoration:none;font-size:.9rem;cursor:pointer}
+nav a:hover{color:var(--ink)}
+nav a.on{background:var(--mark);color:#111110;font-weight:700}
+nav .dl{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:.85rem}
+article{max-width:50rem;padding:28px clamp(16px,4vw,44px) 80px;overflow-wrap:anywhere}
+article h1,article h2,article h3{line-height:1.3;letter-spacing:-.02em}
+article pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:.85rem}
+article code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+article :not(pre)>code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+article table{border-collapse:collapse;display:block;overflow:auto}
+article td,article th{border:1px solid var(--line);padding:6px 10px}
+article blockquote{margin:12px 0;padding:2px 14px;border-left:4px solid var(--mark);color:var(--soft)}
+article a{color:inherit}
+@media (max-width:760px){.layout{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}}
+</style></head>
+<body>
+<div class="layout">
+<nav id="nav"><h1>Minecraft Study Room</h1></nav>
+<article id="doc">불러오는 중…</article>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+(function(){
+  var DOCS=[['README.md','소개·설치'],
+    ['docs/01-초심자-시작하기.md','01 초심자 · 시작하기'],['docs/02-초심자-명령어기초.md','02 초심자 · 명령어 기초'],['docs/03-초심자-커맨드블럭.md','03 초심자 · 커맨드블럭'],
+    ['docs/04-중급-데이터팩구조.md','04 중급 · 데이터팩 구조'],['docs/05-중급-스코어보드.md','05 중급 · 스코어보드'],['docs/06-중급-구조물블럭.md','06 중급 · 구조물 블럭'],
+    ['docs/07-중급-커스텀아이템.md','07 중급 · 커스텀 아이템'],['docs/08-중급-리소스팩.md','08 중급 · 리소스팩'],
+    ['docs/09-마스터-BDEngine연동.md','09 마스터 · BDEngine 연동'],['docs/10-마스터-커스텀몹.md','10 마스터 · 커스텀 몹'],['docs/11-마스터-월드젠.md','11 마스터 · 월드젠'],['docs/12-마스터-RPG시스템.md','12 마스터 · RPG 시스템'],
+    ['docs/13-실전-스터디룸구축.md','13 실전 · 스터디룸 구축'],['docs/14-MythicCraft대조표.md','14 MythicCraft 대조표'],['docs/99-치트시트.md','99 치트시트']];
+  var nav=document.getElementById('nav'),doc=document.getElementById('doc');
+  DOCS.forEach(function(d,i){var a=document.createElement('a');a.textContent=d[1];a.dataset.i=i;a.onclick=function(){location.hash=i};nav.appendChild(a)});
+  nav.insertAdjacentHTML('beforeend','<div class="dl"><a href="dist/study_room_datapack.zip">데이터팩 zip ↓</a><a href="dist/study_room_resourcepack.zip">리소스팩 zip ↓</a><a href="https://github.com/kjooy0305/my_missing_code/tree/main/mindcraft_study">코드 ↗</a></div>');
+  function show(){
+    var i=Math.min(Math.max(parseInt(location.hash.slice(1))||0,0),DOCS.length-1);
+    [].forEach.call(nav.querySelectorAll('a[data-i]'),function(a){a.classList.toggle('on',+a.dataset.i===i)});
+    fetch(DOCS[i][0]).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+      if(window.marked){doc.innerHTML=marked.parse(t)}else{doc.innerHTML='<pre></pre>';doc.firstChild.textContent=t}
+      [].forEach.call(doc.querySelectorAll('a[href]'),function(a){var h=a.getAttribute('href');if(/^https?:/.test(h)){a.target='_blank';a.rel='noopener'}});
+      window.scrollTo(0,0);
+    }).catch(function(){doc.textContent='문서를 불러오지 못했어요.'});
+  }
+  window.addEventListener('hashchange',show);
+  window.addEventListener('load',show);
+})();
+</script>
+</body></html>
