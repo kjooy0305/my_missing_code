@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>끝에 도달하는 이야기 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* 시안 모음. 위에 화면 고르는 줄, 가운데에 폰 비율(390×844) 한 대, 또는 전체 보기에서는 여러 대를 격자로. 흑백 + 예외색 1개. */
+:root{
+  --paper:#fff;--ink:#000;
+  --warn:#fff3a8;  /* 흑백 규칙의 유일한 예외: 임박/주의 */
+  --font-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-num:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.page{max-width:1180px;margin:0 auto;display:grid;gap:16px}
+.head h1{margin:0;font-size:26px;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+.head p{margin:4px 0 0;max-width:68ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+.chip[aria-pressed="true"]{border-width:3px;padding:4px 10px;font-weight:700}
+.mode{display:flex;gap:8px;margin-left:auto;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.crumb{display:flex;gap:4px;align-items:center;flex-wrap:wrap;flex:1 1 220px;min-width:0;font-size:14px}
+.crumb button{font:inherit;color:var(--ink);background:none;border:0;border-bottom:2px solid var(--ink);padding:0 2px;cursor:pointer}
+.crumb i{font-style:normal;opacity:.55}
+.crumb b{font-weight:900}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start}
+.toc{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border:2px solid var(--ink);border-radius:14px;padding:8px;display:grid;gap:1px;align-content:start;font-size:14px}
+.toc ul{list-style:none;margin:0;padding:0 0 0 12px;border-left:1px solid var(--ink)}
+.toc>ul{padding-left:0;border:0}
+.toc li{margin:0}
+.toc .row{display:flex;align-items:center;gap:2px;min-height:34px}
+.toc button.t{font:inherit;color:var(--ink);background:none;border:0;border-radius:8px;padding:2px 8px;cursor:pointer;text-align:left;flex:1;min-height:32px}
+.toc button.t:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.toc button.t[aria-current="page"]{background:var(--ink);color:var(--paper);font-weight:700}
+.toc button.fold{font:800 12px var(--font-num);color:var(--ink);background:none;border:0;width:22px;min-height:32px;cursor:pointer;flex:none}
+.toc .grp>.row>button.t{font-weight:900}
+.toc button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+#tocBtn{display:none}
+.main{min-width:0;display:grid;gap:16px}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #tocBtn{display:inline-flex;align-items:center}
+  .toc{display:none;position:static;max-height:60vh}
+  .toc.open{display:grid}
+}
+#bar{align-items:flex-start}
+.slot2[data-go]:hover,.row2[data-go]:hover b{text-decoration:underline}
+.chip:focus-visible,.btn:focus-visible,.seg button:focus-visible,.menu-btn:focus-visible,.sq:focus-visible,.cell-b:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.stage-wrap{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start}
+figure{margin:0}
+.cell{display:grid;gap:8px;justify-items:center}
+.cell figcaption{font-weight:700}
+.slot{position:relative}
+.phone-scale{transform-origin:top left}
+.note{max-width:68ch;margin:0 auto;text-align:center}
+.legend{display:none;gap:8px;flex-wrap:wrap;justify-content:center}
+.zones .legend{display:flex}
+.legend span{border:3px solid;border-radius:8px;padding:0 8px;font-size:12px;font-weight:700}
+
+/* ===== 폰 ===== */
+.phone{width:390px;height:844px;background:var(--paper);border:2px solid var(--ink);border-radius:38px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.status{height:30px;display:flex;justify-content:space-between;align-items:center;padding:8px 24px 0;font-family:var(--font-num);font-size:12px;font-weight:800;flex:none}
+.gesture{height:20px;display:flex;justify-content:center;align-items:center;flex:none}
+.gesture i{width:120px;border-top:3px solid var(--ink);border-radius:3px}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:0 16px 16px}
+.btn{font:inherit;font-weight:700;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:0 12px;min-height:44px;min-width:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn.primary{border-width:3px}
+.btn.block{width:100%}
+.btn.small{min-height:36px;font-size:13px;padding:0 10px}
+.btn[disabled]{border-style:dashed;cursor:not-allowed}
+.btn[aria-pressed="true"]{border-width:3px}
+.topbar{display:flex;align-items:center;gap:8px;padding:6px 16px 8px;flex:none}
+.topbar h2{margin:0;font-size:18px;font-weight:900;flex:1;letter-spacing:-.01em}
+.sub{font-size:12px}
+.mono{font-family:var(--font-num);font-weight:800}
+.sec{margin:14px 0 4px;font-weight:900;font-size:15px;border-bottom:2px solid var(--ink);padding-bottom:3px;display:flex;justify-content:space-between;align-items:baseline}
+.sec small{font-size:12px;font-weight:500}
+.row2{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 0;border-bottom:1px solid var(--ink)}
+.row2 .grow{flex:1;min-width:0}
+.row2 .grow b{display:block}
+.row2 small{font-size:12px}
+.tag{display:inline-block;border:1px solid var(--ink);border-radius:6px;padding:0 6px;font-size:11px;font-weight:700;white-space:nowrap}
+.tag.k{background:var(--ink);color:var(--paper)}
+.tag.w{background:var(--warn)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:10px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed="true"]{border-width:3px;font-weight:700}
+.field{display:flex;gap:8px}
+.field input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:10px;padding:0 12px;min-height:44px}
+::placeholder{color:var(--ink);opacity:.55}
+.lockline{border:1.5px dashed var(--ink);border-radius:10px;padding:10px 12px;text-align:center;font-size:13px}
+.toggle{width:46px;height:26px;border:2px solid var(--ink);border-radius:999px;position:relative;flex:none;background:var(--paper)}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);background:var(--paper)}
+.toggle.on{background:var(--ink)}
+.toggle.on::after{left:22px}
+.bar2{height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.bar2 i{display:block;height:100%;background:var(--ink)}
+.ph{border:2px solid var(--ink);border-radius:10px;background:
+  linear-gradient(to top right,transparent calc(50% - 1px),var(--ink) 0 calc(50% + 1px),transparent 0),
+  linear-gradient(to bottom right,transparent calc(50% - 1px),var(--ink) 0 calc(50% + 1px),transparent 0);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.ph span{background:var(--paper);padding:0 6px}
+
+/* 홈 */
+.home{flex:1;display:flex;flex-direction:column;padding:8px 24px 20px;gap:14px}
+.steps{display:flex;align-items:flex-end;gap:4px;height:64px;margin-top:18px}
+.steps i{flex:1;background:var(--ink);border-radius:3px 3px 0 0}
+.steps i:nth-child(1){height:12%}.steps i:nth-child(2){height:24%}.steps i:nth-child(3){height:38%}.steps i:nth-child(4){height:52%}.steps i:nth-child(5){height:68%}
+.steps i:nth-child(6){height:84%}.steps i:nth-child(7){height:100%;background:var(--paper);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font:800 12px var(--font-num)}
+.home h2{margin:6px 0 0;font-size:36px;line-height:1.1;font-weight:900;letter-spacing:-.04em;text-wrap:balance}
+.home .lead{margin:0;font-size:13px}
+.menu{display:grid;gap:8px;margin-top:auto}
+.menu-btn{font:inherit;text-align:left;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:10px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:58px}
+.menu-btn b{font-size:18px;font-weight:900;display:block}
+.menu-btn small{font-size:12px}
+.menu-btn.first{border-width:3px}
+.foot{text-align:center;font-size:11px;font-family:var(--font-num)}
+
+/* 게임 틀: 와이어프레임 — 위 막대(작은 칸+넓은 칸), 굵은 선, 가운데 무대, 좌우 얇은 레일, 아래 큰 칸 */
+.game{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 6px 6px}
+.gtop{display:flex;gap:8px;align-items:stretch;height:50px;flex:none}
+.sq{width:50px;flex:none;border:3px solid var(--ink);border-radius:12px;background:var(--paper);font:inherit;font-size:20px;font-weight:900;cursor:pointer;color:var(--ink)}
+.gmid{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0 4px}
+.gmid b{font-size:15px;font-weight:900;line-height:1.2}
+.gmid small{font-size:11px}
+.gst{width:132px;flex:none;border:3px solid var(--ink);border-radius:12px;padding:4px 8px;display:grid;gap:3px;align-content:center;font-size:11px;font-weight:700}
+.gst .bar2{height:9px;border-width:1.5px}
+.gline{height:4px;background:var(--ink);margin:6px 0;flex:none;border-radius:2px}
+.gmain{flex:1;min-height:0;display:flex;gap:6px}
+.rail{width:52px;flex:none;align-self:flex-start;display:grid;gap:4px;align-content:start;margin-top:10px;border:1.5px solid var(--ink);border-radius:12px;padding:4px}
+.rail h4{margin:0;font-size:10px;text-align:center;font-weight:900;border-bottom:1.5px solid var(--ink);padding-bottom:2px}
+.cell-b{font:inherit;width:100%;aspect-ratio:1;border:1.5px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:10px;font-weight:700}
+.cell-b em{font:800 9px var(--font-num);font-style:normal;border:1px solid var(--ink);border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;margin-top:2px}
+.cell-b em.k{background:var(--ink);color:var(--paper)}
+.cell-b em.w{background:var(--warn)}
+.cell-b[aria-pressed="true"]{border-width:3px}
+.pips{display:flex;gap:1px;margin-top:2px}
+.pips i{width:5px;height:5px;border:1px solid var(--ink)}
+.pips i.f{background:var(--ink)}
+.gstage{flex:1;min-width:0;border:3px solid var(--ink);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.gstage .head2{padding:6px 10px;border-bottom:1.5px solid var(--ink);font-size:12px;font-weight:900;display:flex;justify-content:space-between}
+.gstage .art{margin:8px;height:138px;flex:none}
+.log{flex:1;min-height:0;overflow:hidden;padding:0 10px 8px;font-size:13px;line-height:1.6}
+.log p{margin:0 0 6px}
+.log .me{font-weight:700}
+.log .sys{font-family:var(--font-num);font-size:11px;font-weight:800;border-top:1px dashed var(--ink);padding-top:4px}
+.gbot{flex:none;height:208px;margin-top:6px;border:3px solid var(--ink);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.gbot .q{font-size:12px;font-weight:700;display:flex;justify-content:space-between}
+.choices{display:grid;gap:6px;flex:1;min-height:0;align-content:start}
+.choices .btn{justify-content:flex-start;text-align:left;min-height:38px;font-size:13px;padding:0 10px;width:100%}
+.choices .btn .n{font-family:var(--font-num);font-weight:800;border:1.5px solid var(--ink);border-radius:6px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.acts .btn{min-height:50px;flex-direction:column;gap:0;font-size:13px;line-height:1.2}
+.acts .btn small{font-size:10px;font-weight:500}
+.timer{margin:8px 8px 0;flex:none}
+.timer .t{display:flex;justify-content:space-between;font:800 12px var(--font-num);margin-bottom:2px}
+.timer .bar2{height:16px}
+.timer .bar2 i{width:62%;animation:drain 10s linear infinite}
+@keyframes drain{from{width:100%}to{width:0}}
+@media (prefers-reduced-motion:reduce){.timer .bar2 i{animation:none}}
+.warn{background:var(--warn)}
+
+/* 구역 표시 (사용자 와이어프레임의 색 구역) */
+.zones .gstage{outline:4px solid #22b14c;outline-offset:2px}
+.zones .rail.l{outline:4px solid #ff7f27;outline-offset:2px}
+.zones .rail.r{outline:4px solid #fff200;outline-offset:2px}
+.zones .gtop{outline:4px dashed #000;outline-offset:2px}
+.zones .gbot{outline:4px dashed #000;outline-offset:3px}
+
+/* 신체 */
+.tree{font-size:13px}
+.tree details{border-bottom:1px solid var(--ink)}
+.tree summary{cursor:pointer;font-weight:900;padding:10px 0;display:flex;justify-content:space-between;list-style:none}
+.tree summary::-webkit-details-marker{display:none}
+.tree summary::before{content:"▸";margin-right:6px}
+.tree details[open]>summary::before{content:"▾"}
+.part{display:flex;align-items:center;gap:8px;padding:6px 0 6px 14px;border-top:1px dashed var(--ink);min-height:40px}
+.part::before{content:"ㄴ";font-weight:400}
+.part .grow{flex:1;min-width:0}
+.part.sel{border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);font-weight:700}
+.kinds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:11px;text-align:center}
+.kinds div{border:1px solid var(--ink);border-radius:8px;padding:4px 0}
+.kinds b{display:block;font:800 12px var(--font-num)}
+
+.gl{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+.gl .bar2{flex:1;height:9px;border-width:1.5px}
+.gl b{font-family:var(--font-num);font-weight:800;min-width:24px;text-align:right}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer}
+.opt[aria-pressed="true"]{border-width:3px;padding:8.5px 12.5px}
+.opt b{display:block;font-weight:900}
+.opt small{font-size:12px}
+.opt[disabled]{border-style:dashed;cursor:not-allowed}
+.mini{display:flex;height:10px;margin:8px 0 2px;border-bottom:0}
+.mini .pre{border-bottom:2px dotted var(--ink);height:10px}
+.mini .post{border-bottom:6px solid var(--ink);height:10px}
+.ticks{display:flex;justify-content:space-between;font:800 10px var(--font-num)}
+
+.targets{display:flex;gap:4px;padding:0 8px 6px;flex:none}
+.targets .cell-b{aspect-ratio:auto;height:42px;flex:1}
+.vitals{display:grid;gap:6px}
+.vital{border:1.5px solid var(--ink);border-radius:12px;padding:8px 12px;display:grid;gap:4px}
+.vital .vh{display:flex;justify-content:space-between;align-items:center}
+.vital small{font-size:12px}
+.ctabs{padding:0 16px 8px;flex:none}
+.cfoot{flex:none;padding:8px 16px 12px;border-top:2px solid var(--ink);background:var(--paper)}
+.trs{display:grid;gap:6px}
+.tr{font:inherit;text-align:left;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:52px}
+.tr .grow{flex:1;min-width:0}
+.tr b{display:block}
+.tr small{font-size:12px;font-weight:400}
+.tr[aria-pressed="true"]{border-width:3px;padding:6.5px 10.5px}
+.tr[disabled]{border-style:dashed;cursor:not-allowed}
+.tr.deny{animation:deny .3s}
+@keyframes deny{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.pts{display:flex;justify-content:space-between;align-items:center;gap:10px;border:3px solid var(--ink);border-radius:12px;padding:8px 14px;margin-top:10px}
+.pts b{display:block}
+.pts small{font-size:12px}
+.pts .mono{font-size:30px}
+input[type=range]{width:100%;accent-color:#000;margin:2px 0 6px}
+.empty2{text-align:center;padding:14px 0;border:1.5px dashed var(--ink);border-radius:10px;font-size:13px}
+.sumrow{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--ink);min-height:40px}
+.sumrow b{font-size:13px}
+.pad2{padding:0 16px;flex:none}
+.cfoot .sub{font-size:12px}
+.btn.blocked{border-style:dashed}
+.cfoot .deny{animation:deny .3s}
+.slots{display:grid;gap:6px}
+.slot2{border:1.5px solid var(--ink);border-radius:12px;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.slot2 .ph{width:44px;height:44px;flex:none}
+.slot2 .grow{flex:1;min-width:0}
+.slot2 .grow b{display:block}
+.req{font-size:11px;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <div class="head">
+    <h1>끝에 도달하는 이야기 · 화면 시안</h1>
+    <p style="margin:0"><a href="../world/" style="font-weight:700;border-bottom:2px solid #000;text-decoration:none">세계관 노트 보기 →</a> <span class="sub">(게임 화면과 분리된 별도 페이지)</span></p>
+    <p>텍스트 기반 선택형 아포칼립스 사이버펑크 게임. 흑백 + 예외색 1개(주의). 위쪽 <b>경로</b>(시안 › 사전 › 몬스터 › 상세)와 왼쪽 <b>목차 트리</b>로 화면을 고르면 그 화면 하나만 나와요. 폰 안의 버튼으로 이동해도 경로와 목차가 따라가요. 폰 너비에서는 <b>목차</b> 버튼으로 트리를 열어요. “구역 표시”를 켜면 와이어프레임의 색 구역(초록 무대 · 주황 왼쪽 레일 · 노랑 오른쪽 레일)이 겹쳐 보여요.</p>
+  </div>
+  <div class="bar" id="bar">
+    <button class="chip" id="tocBtn" aria-expanded="false" aria-controls="toc">☰ 목차</button>
+    <nav class="crumb" id="crumb" aria-label="경로"></nav>
+    <div class="mode"><button class="chip" id="zonesBtn" aria-pressed="false">구역 표시</button></div>
+  </div>
+  <div class="shell">
+    <nav class="toc" id="toc" aria-label="목차"></nav>
+    <div class="main">
+  <div class="legend" id="legend"><span style="border-color:#22b14c">초록 · 무대(장면+글)</span><span style="border-color:#ff7f27">주황 · 왼쪽 레일(급소 → 몸 상태)</span><span style="border-color:#fff200">노랑 · 오른쪽 레일(인벤토리)</span><span style="border-color:#000;border-style:dashed">검정 · 위 막대 / 아래 선택창</span></div>
+  <div class="stage-wrap" id="stage">
+
+  <!-- 1. 홈 -->
+  <figure class="cell" data-screen="home"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen"><div class="home">
+      <div class="steps"><i></i><i></i><i></i><i></i><i></i><i></i><i>끝</i></div>
+      <h2>끝에 도달하는 이야기</h2>
+      <p class="lead">80억 분의 1, 단 하나의 선택으로 이어지는 길.</p>
+      <div class="menu">
+        <button class="menu-btn first" data-go="create"><span><b>게임 시작</b><small>0세부터 한 달씩, 태어나는 것에서 시작</small></span><span class="mono">→</span></button>
+        <button class="menu-btn" data-go="load"><span><b>이어서 하기</b><small>3세 5개월 · 지하 대피소 · 저장 3개</small></span><span class="mono">→</span></button>
+        <button class="menu-btn" data-go="dict"><span><b>사전</b><small>발견 14 / 120 · 몬스터 · 장비 · 변이</small></span><span class="mono">→</span></button>
+        <button class="menu-btn" data-go="ach"><span><b>업적</b><small>달성 6 / 48 · 새로 얻은 업적 1</small></span><span class="mono">→</span></button>
+        <button class="menu-btn" data-go="set"><span><b>설정</b><small>저장 · 전투 · 화면 · 소리</small></span><span class="mono">→</span></button>
+      </div>
+      <div class="foot">v0.1 시안</div>
+    </div></div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>홈</figcaption></figure>
+
+  <!-- 2. 게임 시작: 기본 캐릭터 설정 -->
+  <figure class="cell" data-screen="create"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="home">← 홈</button><h2>태어나기</h2></div>
+      <div class="seg ctabs" id="ctabs"><button aria-pressed="true" data-p="basic">기본</button><button aria-pressed="false" data-p="custom">커스텀</button></div>
+      <div class="scroll">
+
+        <div data-panel="basic">
+          <div class="sec"><span>이름</span></div>
+          <div class="field"><input placeholder="이름을 입력" value="이안"></div>
+          <div class="sec"><span>성별</span></div>
+          <div class="seg"><button aria-pressed="false">여</button><button aria-pressed="false">남</button><button aria-pressed="true">랜덤</button></div>
+          <div class="sec"><span>멸망이 시작되는 때</span><small>하나 고르기</small></div>
+          <div class="opts">
+            <button class="opt" aria-pressed="false"><b>태어나기 전부터</b><small>이미 무너져 가는 세상에서 태어난다</small>
+              <div class="mini"><span class="pre" style="width:0%"></span><span class="post" style="width:100%"></span></div><div class="ticks"><span>0세</span><span>3세</span><span>18세</span></div></button>
+            <button class="opt" aria-pressed="true"><b>유아기부터 (3세)</b><small>평범하게 태어나 유아기에 멸망이 시작된다</small>
+              <div class="mini"><span class="pre" style="width:17%"></span><span class="post" style="width:83%"></span></div><div class="ticks"><span>0세</span><span>3세</span><span>18세</span></div></button>
+            <button class="opt" aria-pressed="false"><b>성인기부터 (18세)</b><small>성인이 될 때까지 성장한 뒤 멸망이 시작된다</small>
+              <div class="mini"><span class="pre" style="width:100%"></span><span class="post" style="width:0%"></span></div><div class="ticks"><span>0세</span><span>3세</span><span>18세</span></div></button>
+          </div>
+          <div class="sec"><span>태어날 지역</span><small>기본은 랜덤</small></div>
+          <div class="slot2" style="border-width:3px"><div class="ph"><span>랜</span></div><div class="grow"><b>랜덤</b><small>태어나면 정해져요</small><div class="req">지역을 고르려면 커스텀 탭에서</div></div></div>
+          <div class="sec"><span>시드</span><small>같은 시드 = 같은 이벤트·분기</small></div>
+          <div class="field"><input value="K7-3F9A" aria-label="시드" placeholder="비우면 랜덤"><button class="btn small" style="min-height:44px">랜덤</button><button class="btn small" style="min-height:44px">복사</button></div>
+          <p class="sub" style="margin:6px 0 0">시드를 넣으면 지역·집안·사건·분기가 정해진 대로 흘러가요. 시드를 공유해 같은 삶을 겪어 볼 수 있어요.</p>
+          <div class="lockline" style="margin-top:12px">지역 지정 · 부모 · 허기 같은 세부 요소와 타고나는 특성은 <b>커스텀</b> 탭에서 정해요</div>
+        </div>
+
+
+        <div data-panel="custom" hidden>
+          <p class="sub" style="margin:2px 0 0">여기서만 정할 수 있어요. 건드리지 않은 항목은 랜덤(또는 시드)으로 정해져요.</p>
+          <div class="sec"><span>태어날 지역</span><small>랜덤 또는 지정</small></div>
+          <div class="seg" id="regMode"><button aria-pressed="true">랜덤</button><button aria-pressed="false">지정</button></div>
+          <div class="slot2" id="regRandom" style="margin-top:8px;border-width:3px"><div class="ph"><span>랜</span></div><div class="grow"><b>랜덤</b><small>태어나면 정해져요</small><div class="req">지정하면 사전에 기록된 지역만 고를 수 있어요</div></div></div>
+          <div class="slot2" id="regSlot" style="margin-top:8px;border-width:3px;border-style:dashed" hidden><div class="ph"><span id="regIc">＋</span></div><div class="grow"><b id="regName">비어 있음</b><small id="regInfo">사전에 기록된 지역만 담을 수 있어요</small></div><button class="btn small" data-go="regpick" id="regFind">지역 찾기</button></div>
+
+          <div class="sec"><span>부모</span></div>
+          <div class="row2"><span class="grow"><b>구성</b></span></div>
+          <div class="seg"><button aria-pressed="true">랜덤</button><button aria-pressed="false">두 분</button><button aria-pressed="false">한 분</button><button aria-pressed="false">없음</button></div>
+          <p class="sub" style="margin:6px 0 0">한 분만 남는 경우, <b>어느 분이 남을지는 랜덤</b>이에요.</p>
+          <div class="row2"><span class="grow"><b>몸 상태</b></span></div>
+          <div class="seg"><button aria-pressed="true">랜덤</button><button aria-pressed="false">건강</button><button aria-pressed="false">병약</button><button aria-pressed="false">변이됨</button></div>
+          <div class="row2"><span class="grow"><b>형제</b></span></div>
+          <div class="seg"><button aria-pressed="true">랜덤</button><button aria-pressed="false">없음</button><button aria-pressed="false">1명</button><button aria-pressed="false">2명+</button></div>
+          <p class="sub" style="margin:6px 0 0">형제가 있어도 <b>나보다 손위인지 손아래인지, 몇째인지는 모른 채</b> 태어나요 (랜덤).</p>
+          <div class="sec"><span>집안</span></div>
+          <div class="row2"><span class="grow"><b>형편</b></span></div>
+          <div class="seg"><button aria-pressed="true">랜덤</button><button aria-pressed="false">가난</button><button aria-pressed="false">보통</button><button aria-pressed="false">부유</button></div>
+          <div class="sec"><span>시작 자원</span></div>
+          <div class="row2"><span class="grow"><b>허기</b><small>높을수록 배고프게 시작</small></span><span class="mono" id="hv">20</span></div>
+          <input type="range" id="hunger" min="0" max="100" value="20" aria-label="시작 허기">
+          <div class="row2"><span class="grow"><b>돈</b></span><span class="mono" id="mv">120</span></div>
+          <input type="range" id="money" min="0" max="500" step="10" value="120" aria-label="시작 돈">
+          <div class="sec"><span>타고난 특성</span><small>고르는 방식</small></div>
+          <div class="seg" id="traitMode"><button aria-pressed="false">랜덤</button><button aria-pressed="true">직접 선택</button></div>
+          <p class="sub" id="traitRandomNote" style="margin:8px 0 0" hidden>특성이 랜덤으로 붙어요. 이때는 점수를 계산하지 않아요.</p>
+          <div id="traitPick">
+            <div class="pts"><div><b>특성 점수</b><small>2점 이하로 맞추면 플레이할 수 있어요</small></div><span class="mono" id="ptsVal">0</span></div>
+            <div class="sub" id="ptsState" style="margin:6px 0 0;font-weight:700">✓ 시작할 수 있어요</div>
+            <div class="sec"><span>선택한 특성</span><small id="selCount">3개</small></div>
+            <div class="sumrow"><b>기본</b><div class="bar" id="sumBasic"></div></div>
+            <div class="sumrow"><b>긍정 +</b><div class="bar" id="sumPos"></div></div>
+            <div class="sumrow"><b>부정 −</b><div class="bar" id="sumNeg"></div></div>
+            <button class="btn block" style="margin-top:10px;min-height:48px" data-go="traitpick">특성 고르기 (새 창)</button>
+          </div>
+          <div class="lockline" style="margin-top:12px">기본 특성 외의 특성은 <b>랜덤으로 살아 보며 겪은 것만</b> 사전에 기록되고, 새 창에서 고를 수 있어요</div>
+          <div class="sec"><span>타고난 몸</span><small>모두 원본으로 시작</small></div>
+          <div class="tree">
+            <details><summary><span>얼굴</span><span class="sub">5부위</span></summary><div class="part"><span class="grow">왼눈</span><span class="tag">원본</span></div><div class="part"><span class="grow">오른눈</span><span class="tag">원본</span></div><div class="part"><span class="grow">코</span><span class="tag">원본</span></div><div class="part"><span class="grow">입</span><span class="tag">원본</span></div><div class="part"><span class="grow">귀</span><span class="tag">원본</span></div></details>
+            <details><summary><span>심장 · 장기</span><span class="sub">6부위</span></summary><div class="part"><span class="grow">심장</span><span class="tag">원본</span></div><div class="part"><span class="grow">폐</span><span class="tag">원본</span></div><div class="part"><span class="grow">위</span><span class="tag">원본</span></div><div class="part"><span class="grow">간</span><span class="tag">원본</span></div><div class="part"><span class="grow">신장</span><span class="tag">원본</span></div><div class="part"><span class="grow">장</span><span class="tag">원본</span></div></details>
+            <details><summary><span>뼈</span><span class="sub">6부위</span></summary><div class="part"><span class="grow">두개골</span><span class="tag">원본</span></div><div class="part"><span class="grow">척추</span><span class="tag">원본</span></div><div class="part"><span class="grow">갈비뼈</span><span class="tag">원본</span></div><div class="part"><span class="grow">팔뼈</span><span class="tag">원본</span></div><div class="part"><span class="grow">다리뼈</span><span class="tag">원본</span></div><div class="part"><span class="grow">손발뼈</span><span class="tag">원본</span></div></details>
+            <details><summary><span>몸통 · 팔 · 다리</span></summary><div class="part"><span class="grow">몸통</span><span class="tag">원본</span></div><div class="part"><span class="grow">왼팔 / 오른팔</span><span class="tag">원본</span></div><div class="part"><span class="grow">왼다리 / 오른다리</span><span class="tag">원본</span></div></details>
+          </div>
+          <div class="lockline" style="margin-top:12px">커스텀한 값은 시드보다 우선돼요</div>
+        </div>
+
+      </div>
+      <div class="cfoot"><button class="btn primary block" id="startBtn" style="min-height:52px">태어나기</button><div class="sub" id="startMsg" style="text-align:center;margin-top:6px;font-weight:700" hidden></div></div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>게임 시작 · 태어나기 (기본 / 커스텀)</figcaption></figure>
+
+  <figure class="cell" data-screen="regpick"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="create">← 돌아가기</button><h2>지역 찾기</h2><span class="tag">새 창</span></div>
+      <div class="scroll">
+        <div class="field"><input id="rq" type="search" placeholder="지역 이름·특징 검색 (예: 안전, 마을)" autocomplete="off"></div>
+        <p class="sub" style="margin:8px 0 0">사전에 기록된 지역만 나와요. <b>담기</b>를 누르면 태어날 지역이 그곳으로 확정돼요.</p>
+        <div class="sec"><span>다녀간 지역</span><small id="rcount">3곳</small></div>
+        <div id="rlist"><div class="slot2 rrow" data-q="지하 대피소 방문 2회 · 첫 방문 0세  안전   좁음 " style="margin-bottom:6px"><div class="ph"><span>대</span></div><div class="grow"><b>지하 대피소</b><small>방문 2회 · 첫 방문 0세</small><div class="req"><span class="tag">안전</span> <span class="tag">좁음</span></div></div><button class="btn small" data-pick="지하 대피소" data-ic="대" data-info="방문 2회 · 첫 방문 0세">담기</button></div><div class="slot2 rrow" data-q="외곽 마을 방문 1회 · 첫 방문 7세  거래   마을 " style="margin-bottom:6px"><div class="ph"><span>마</span></div><div class="grow"><b>외곽 마을</b><small>방문 1회 · 첫 방문 7세</small><div class="req"><span class="tag">거래</span> <span class="tag">마을</span></div></div><button class="btn small" data-pick="외곽 마을" data-ic="마" data-info="방문 1회 · 첫 방문 7세">담기</button></div><div class="slot2 rrow" data-q="낡은 검문소 방문 1회 · 첫 방문 17세  단말기   거래소 " style="margin-bottom:6px"><div class="ph"><span>검</span></div><div class="grow"><b>낡은 검문소</b><small>방문 1회 · 첫 방문 17세</small><div class="req"><span class="tag">단말기</span> <span class="tag">거래소</span></div></div><button class="btn small" data-pick="낡은 검문소" data-ic="검" data-info="방문 1회 · 첫 방문 17세">담기</button></div></div>
+        <div class="empty2" id="rempty" hidden>검색 결과가 없어요</div>
+        <div class="sec"><span>아직 가 보지 못한 곳</span><small>5곳</small></div>
+        <div class="row2"><div class="ph" style="width:44px;height:44px"><span>?</span></div><div class="grow"><b>???</b><small>랜덤으로 다녀가면 기록돼요</small></div><span class="tag">잠김</span></div>
+        <div class="row2"><div class="ph" style="width:44px;height:44px"><span>?</span></div><div class="grow"><b>???</b><small>랜덤으로 다녀가면 기록돼요</small></div><span class="tag">잠김</span></div>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>지역 찾기 (새 창 · 사전에서 검색해 담기)</figcaption></figure>
+
+  <figure class="cell" data-screen="traitpick"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="create">← 돌아가기</button><h2>특성 고르기</h2><span class="tag">새 창</span></div>
+      <div class="pad2"><div class="pts" style="margin-top:0"><div><b>특성 점수</b><small>고르는 데 제한은 없어요 · 2점 이하로 맞추면 플레이할 수 있어요</small></div><span class="mono" id="ptsWin">0</span></div>
+      <div class="sub" id="ptsWinState" style="margin:6px 0 8px;font-weight:700">✓ 시작할 수 있어요</div></div>
+      <div class="seg ctabs" id="ttabs"><button aria-pressed="true" data-tp="basic">기본</button><button aria-pressed="false" data-tp="pos">긍정 +</button><button aria-pressed="false" data-tp="neg">부정 −</button></div>
+      <div class="scroll">
+        <div data-tpanel="basic">
+          <div class="sec"><span>기본 특성</span><small>처음부터 사용 가능</small></div>
+          <div class="trs"><button class="tr" data-cost="0" data-kind="basic" aria-pressed="true"><span class="grow"><b>손재주</b><small>부품·수리 선택지</small></span><span class="tag">기본</span></button><button class="tr" data-cost="0" data-kind="basic" aria-pressed="false"><span class="grow"><b>눈썰미</b><small>숨은 물건을 찾기 쉬움</small></span><span class="tag">기본</span></button><button class="tr" data-cost="0" data-kind="basic" aria-pressed="false"><span class="grow"><b>끈기</b><small>허기를 조금 더 버팀</small></span><span class="tag">기본</span></button></div>
+        </div>
+        <div data-tpanel="pos" hidden>
+          <div class="sec"><span>긍정 목록 +</span><small>사전에 기록된 것만 · 점수가 올라요</small></div>
+          <div class="trs"><button class="tr" data-cost="1" data-kind="pos" aria-pressed="true"><span class="grow"><b>야간 시야</b><small>밤·지하에서 선택지가 열림</small></span><span class="tag k">+1</span></button><button class="tr" data-cost="1" data-kind="pos" aria-pressed="false"><span class="grow"><b>튼튼한 위장</b><small>허기가 천천히 참</small></span><span class="tag k">+1</span></button><button class="tr" data-cost="1" data-kind="pos" aria-pressed="false"><span class="grow"><b>말발</b><small>거래·설득 선택지</small></span><span class="tag k">+1</span></button><button class="tr" disabled><span class="grow"><b>???</b><small>랜덤에서 겪으면 사전에 추가돼요</small></span><span class="tag">+?</span></button><button class="tr" disabled><span class="grow"><b>???</b><small>랜덤에서 겪으면 사전에 추가돼요</small></span><span class="tag">+?</span></button><button class="tr" disabled><span class="grow"><b>???</b><small>랜덤에서 겪으면 사전에 추가돼요</small></span><span class="tag">+?</span></button></div>
+        </div>
+        <div data-tpanel="neg" hidden>
+          <div class="sec"><span>부정 목록 −</span><small>사전에 기록된 것만 · 점수가 내려가요</small></div>
+          <div class="trs"><button class="tr" data-cost="-1" data-kind="neg" aria-pressed="true"><span class="grow"><b>약한 체질</b><small>병·침식에 취약</small></span><span class="tag">−1</span></button><button class="tr" data-cost="-1" data-kind="neg" aria-pressed="false"><span class="grow"><b>겁쟁이</b><small>전투 선택 시간 −2초</small></span><span class="tag">−1</span></button><button class="tr" disabled><span class="grow"><b>???</b><small>랜덤에서 겪으면 사전에 추가돼요</small></span><span class="tag">−?</span></button><button class="tr" disabled><span class="grow"><b>???</b><small>랜덤에서 겪으면 사전에 추가돼요</small></span><span class="tag">−?</span></button><button class="tr" disabled><span class="grow"><b>???</b><small>랜덤에서 겪으면 사전에 추가돼요</small></span><span class="tag">−?</span></button></div>
+        </div>
+      </div>
+      <div class="cfoot"><button class="btn primary block" style="min-height:52px" data-go="create">적용하고 돌아가기</button></div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>특성 고르기 (새 창 · 긍정/부정 목록에서 골라 넣기)</figcaption></figure>
+
+  <!-- 3. 이어서 하기 -->
+  <figure class="cell" data-screen="load"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="home">← 홈</button><h2>이어서 하기</h2></div>
+      <div class="scroll">
+        <div class="sec"><span>자동 저장</span></div>
+        <div class="slot2" style="border-width:3px"><div class="ph"><span>자</span></div><div class="grow"><b>이안 · 3세 5개월</b><small>지하 대피소 · 오늘 21:04</small><div class="req">변이: 장기 침식 1 · 시드 K7-3F9A</div></div><button class="btn small" data-go="explore">불러오기</button></div>
+        <div class="sec"><span>수동 저장</span><small>3 / 5칸</small></div>
+        <div class="slot2"><div class="ph"><span>1</span></div><div class="grow"><b>이안 · 3세 4개월</b><small>지하 대피소 · 10/30 18:20</small><div class="req">플레이 4시간 12분 · 시드 K7-3F9A</div></div><button class="btn small">불러오기</button></div>
+        <div class="slot2" style="margin-top:6px"><div class="ph"><span>2</span></div><div class="grow"><b>이안 · 0세 8개월</b><small>태어난 집 · 10/28 23:40</small><div class="req">플레이 1시간 3분 · 시드 K7-3F9A</div></div><button class="btn small">불러오기</button></div>
+        <div class="slot2" style="margin-top:6px"><div class="ph"><span>3</span></div><div class="grow"><b>하린 · 19세 9개월</b><small>침식 지대 · 10/25 02:11</small><div class="req">변이: 감염 2 · 창조 1 · 뼈 대체 1 · 시드 Q2-81BD</div></div><button class="btn small">불러오기</button></div>
+        <div class="slot2" style="margin-top:6px;border-style:dashed"><div class="ph"><span>＋</span></div><div class="grow"><b>빈 칸</b><small>탐험 중 메뉴에서 저장</small></div></div>
+        <div class="sec"><span>파일</span></div>
+        <div class="bar"><button class="btn small">저장 파일 가져오기</button><button class="btn small">전체 내보내기</button></div>
+        <p class="sub" style="margin-top:8px">저장은 이 기기 브라우저에 남아요. 기기를 바꾸거나 브라우저를 정리하기 전에 내보내기로 백업해 두세요.</p>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>이어서 하기</figcaption></figure>
+
+  <!-- 4. 사전 -->
+  <figure class="cell" data-screen="dict"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="home">← 홈</button><h2>사전</h2><span class="sub mono">14/120</span></div>
+      <div class="scroll">
+        <div class="seg"><button aria-pressed="true">몬스터</button><button aria-pressed="false" data-go="dictg">장비</button><button aria-pressed="false" data-go="dictm">변이</button><button aria-pressed="false" data-go="dictr">지역</button><button aria-pressed="false" data-go="dictt">특성</button></div>
+        <div class="field" style="margin-top:8px"><input placeholder="이름 검색"></div>
+        <div class="sec"><span>기본</span><small>발견 4 / 6</small></div>
+        <div class="row2" data-go="dictd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>고</span></div><div class="grow"><b>고블린</b><small>처치 12 · 약점 불</small></div><span class="tag">발견</span></div>
+        <div class="row2" data-go="dictd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>트</span></div><div class="grow"><b>트롤</b><small>처치 2 · 재생</small></div><span class="tag">발견</span></div>
+        <div class="row2" data-go="dictd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>오</span></div><div class="grow"><b>오크</b><small>처치 5</small></div><span class="tag">발견</span></div>
+        <div class="row2" data-go="dictd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>슬</span></div><div class="grow"><b>슬라임</b><small>처치 1</small></div><span class="tag w">새로움</span></div>
+        <div class="row2"><div class="ph" style="width:44px;height:44px"><span>?</span></div><div class="grow"><b>???</b><small>아직 만나지 못했다</small></div><span class="tag">미발견</span></div>
+        <div class="row2"><div class="ph" style="width:44px;height:44px"><span>?</span></div><div class="grow"><b>???</b><small>아직 만나지 못했다</small></div><span class="tag">미발견</span></div>
+        <div class="sec"><span>변종 · 신종</span><small>발견 2 / 30</small></div>
+        <div class="row2" data-go="dictd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>침</span></div><div class="grow"><b>침식된 고블린</b><small>침식 · 처치 3</small></div><span class="tag">발견</span></div>
+        <div class="lockline" style="margin-top:12px">사전은 기기에 영구 저장돼요 · 백업은 설정 &gt; 저장</div>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>사전 · 목록</figcaption></figure>
+
+  <!-- 5. 사전 상세 -->
+  <figure class="cell" data-screen="dictd"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="dict">← 목록</button><h2>고블린</h2><span class="tag">몬스터</span></div>
+      <div class="scroll">
+        <div class="ph" style="height:200px"><span>픽셀 일러스트 32×32</span></div>
+        <div class="sec"><span>기록</span></div>
+        <div class="row2"><span class="grow">처치</span><span class="mono">12</span></div>
+        <div class="row2"><span class="grow">첫 조우</span><span class="mono">11세 3개월 · 첫 정착지</span></div>
+        <div class="row2"><span class="grow">약점</span><span class="mono">불 · 둔기</span></div>
+        <div class="sec"><span>설명</span></div>
+        <p style="margin:6px 0">작은 체구에 떼로 몰려다닌다. 폐허에서 주운 부품으로 무기를 만들어 쓴다. 혼자서는 약하지만 주변에 동료가 있으면 공격 횟수가 늘어난다.</p>
+        <div class="sec"><span>변이 가능성</span><small>장기·뼈 포함</small></div>
+        <div class="kinds"><div><b>침식</b>발견</div><div><b>감염</b>???</div><div><b>대체</b>발견</div><div><b>창조</b>???</div><div><b>원본</b>—</div></div>
+        <div class="sec"><span>드롭</span></div>
+        <div class="bar"><span class="tag">녹슨 단검</span><span class="tag">이빨</span><span class="tag">???</span></div>
+        <div class="bar" style="margin-top:14px"><button class="btn small">이 항목 내보내기</button></div>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>사전 · 상세</figcaption></figure>
+
+  <!-- 6. 설정 -->
+  <figure class="cell" data-screen="dictg"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="home">← 홈</button><h2>사전</h2><span class="sub mono">장비 9/30</span></div>
+      <div class="scroll">
+        <div class="seg"><button aria-pressed="false" data-go="dict">몬스터</button><button aria-pressed="true">장비</button><button aria-pressed="false" data-go="dictm">변이</button><button aria-pressed="false" data-go="dictr">지역</button><button aria-pressed="false" data-go="dictt">특성</button></div>
+        <div class="field" style="margin-top:8px"><input placeholder="이름 검색"></div>
+        <div class="sec"><span>무기</span><small>발견 3 / 8</small></div><div class="row2" data-go="dictgd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>파</span></div><div class="grow"><b>쇠파이프</b><small>근접 · 공격 +2</small></div><span class="tag">발견</span></div><div class="row2" data-go="dictgd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>단</span></div><div class="grow"><b>녹슨 단검</b><small>근접 · 빠름</small></div><span class="tag">발견</span></div><div class="row2" data-go="dictgd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>석</span></div><div class="grow"><b>석궁</b><small>원거리 · 볼트 필요</small></div><span class="tag w">새로움</span></div><div class="row2"><div class="ph" style="width:44px;height:44px"><span>?</span></div><div class="grow"><b>???</b><small>아직 얻지 못했다</small></div><span class="tag">미발견</span></div>
+        <div class="sec"><span>이식형 무기</span><small>발견 1 / 5</small></div><div class="row2" data-go="dictgd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>뼈</span></div><div class="grow"><b>뼈 가시 이식체</b><small>이식 수술 필요</small></div><span class="tag">발견</span></div><div class="row2"><div class="ph" style="width:44px;height:44px"><span>?</span></div><div class="grow"><b>???</b><small>아직 얻지 못했다</small></div><span class="tag">미발견</span></div>
+        <div class="sec"><span>대체형 무기</span><small>발견 1 / 5</small></div><div class="row2" data-go="dictgd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>의</span></div><div class="grow"><b>기계 의수</b><small>오른팔 대체 · 충격</small></div><span class="tag">발견</span></div><div class="row2"><div class="ph" style="width:44px;height:44px"><span>?</span></div><div class="grow"><b>???</b><small>아직 얻지 못했다</small></div><span class="tag">미발견</span></div>
+        <div class="sec"><span>소모 · 재료</span><small>발견 3 / 12</small></div><div class="row2" data-go="dictgd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>통</span></div><div class="grow"><b>통조림</b><small>허기 −30</small></div><span class="tag">발견</span></div><div class="row2" data-go="dictgd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>붕</span></div><div class="grow"><b>붕대</b><small>출혈을 멈춘다</small></div><span class="tag">발견</span></div><div class="row2" data-go="dictgd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>부</span></div><div class="grow"><b>부품</b><small>대체·창조 변이에 쓰는 재료</small></div><span class="tag">발견</span></div>
+        <div class="lockline" style="margin-top:12px">사전은 기기에 영구 저장돼요 · 백업은 설정 &gt; 저장</div>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>사전 · 장비 목록</figcaption></figure>
+
+  <figure class="cell" data-screen="dictgd"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="dictg">← 목록</button><h2>쇠파이프</h2><span class="tag k">무기</span></div>
+      <div class="scroll">
+        <div class="ph" style="height:180px"><span>도트 이미지 32×32</span></div>
+        <div class="sec"><span>정보</span></div><div class="row2"><span class="grow">종류</span><span class="mono">무기 · 근접</span></div><div class="row2"><span class="grow">공격</span><span class="mono">+2</span></div><div class="row2"><span class="grow">내구</span><span class="mono">12 / 12</span></div><div class="row2"><span class="grow">속도</span><span class="mono">보통</span></div><div class="row2"><span class="grow">전투 방식</span><span class="mono">근접</span></div>
+        <div class="sec"><span>설명</span></div>
+        <p style="margin:6px 0">폐허의 건물에서 뜯어낸 녹슨 배관. 무겁고 투박하지만 급소를 노리지 않아도 충분히 아프다.</p>
+        <div class="sec"><span>얻는 곳</span></div>
+        <div class="bar"><span class="tag">폐허 건물</span><span class="tag">고철상</span><span class="tag">고블린 드롭</span></div>
+        <div class="sec"><span>기록</span></div><div class="row2"><span class="grow">처음 입수</span><span class="mono">11세 3개월 · 외곽 마을</span></div><div class="row2"><span class="grow">사용 횟수</span><span class="mono">24</span></div><div class="row2"><span class="grow">처치</span><span class="mono">12</span></div>
+        <div class="sec"><span>관련</span></div>
+        <div class="bar"><span class="tag">특성 · 손재주</span><span class="tag">몬스터 · 고블린</span></div>
+        <div class="lockline" style="margin-top:12px">장비 이미지는 make_tool의 픽셀 스튜디오로 그려 넣을 수 있어요</div>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>사전 · 장비 상세</figcaption></figure>
+
+  <figure class="cell" data-screen="dictm"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="home">← 홈</button><h2>사전</h2><span class="sub mono">변이 5/40</span></div>
+      <div class="scroll">
+        <div class="seg"><button aria-pressed="false" data-go="dict">몬스터</button><button aria-pressed="false" data-go="dictg">장비</button><button aria-pressed="true">변이</button><button aria-pressed="false" data-go="dictr">지역</button><button aria-pressed="false" data-go="dictt">특성</button></div>
+        <div class="field" style="margin-top:8px"><input placeholder="이름·부위 검색"></div>
+        <div class="sec"><span>침식</span><small>발견 2 / 10</small></div><div class="row2" data-go="dictmd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>폐</span></div><div class="grow"><b>폐 침식</b><small>숨이 쌕쌕거린다</small></div><span class="tag">장기</span></div><div class="row2" data-go="dictmd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>갈</span></div><div class="grow"><b>갈비뼈 침식</b><small>쉽게 부러진다</small></div><span class="tag">뼈</span></div>
+        <div class="sec"><span>감염</span><small>발견 1 / 10</small></div><div class="row2" data-go="dictmd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>눈</span></div><div class="grow"><b>장기 감염 · 밤눈</b><small>어둠이 잘 보인다</small></div><span class="tag">장기</span></div>
+        <div class="sec"><span>대체</span><small>발견 2 / 10</small></div><div class="row2" data-go="dictmd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>심</span></div><div class="grow"><b>인공 심장</b><small>내구가 생긴다 · 허기 +1</small></div><span class="tag">심장</span></div><div class="row2" data-go="dictmd" style="cursor:pointer"><div class="ph" style="width:44px;height:44px"><span>의</span></div><div class="grow"><b>기계 의수</b><small>오른팔 대체 · 충격</small></div><span class="tag">팔</span></div>
+        <div class="sec"><span>창조</span><small>발견 0 / 10</small></div><div class="row2"><div class="ph" style="width:44px;height:44px"><span>?</span></div><div class="grow"><b>???</b><small>아직 겪지 못했다</small></div><span class="tag">미발견</span></div><div class="row2"><div class="ph" style="width:44px;height:44px"><span>?</span></div><div class="grow"><b>???</b><small>아직 겪지 못했다</small></div><span class="tag">미발견</span></div>
+        <div class="lockline" style="margin-top:12px">변이는 얼굴 · 몸통 · 심장 · 장기 · 뼈 · 팔 · 다리 모든 부위에서 일어나요</div>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>사전 · 변이 목록</figcaption></figure>
+
+  <figure class="cell" data-screen="dictmd"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="dictm">← 목록</button><h2>인공 심장</h2><span class="tag k">대체</span></div>
+      <div class="scroll">
+        <div class="ph" style="height:180px"><span>부위 이미지</span></div>
+        <div class="sec"><span>정보</span></div><div class="row2"><span class="grow">변이 종류</span><span class="mono">대체</span></div><div class="row2"><span class="grow">부위</span><span class="mono">심장 (급소)</span></div><div class="row2"><span class="grow">내구</span><span class="mono">9 / 12</span></div><div class="row2"><span class="grow">허기</span><span class="mono">+1 / 달</span></div>
+        <div class="sec"><span>효과</span></div>
+        <div class="row2"><span class="grow">원본보다 오래 버틴다</span><span class="tag">+</span></div>
+        <div class="row2"><span class="grow">정비(부품)가 필요하다</span><span class="tag">−</span></div>
+        <div class="row2"><span class="grow">허기가 더 빨리 찬다</span><span class="tag">−</span></div>
+        <div class="sec"><span>설명</span></div>
+        <p style="margin:6px 0">폐허의 의체 기술로 만든 기계 심장. 몸이 버티는 한계를 늘려 주지만, 멈추면 끝이다. 그래서 정비와 부품이 곧 목숨값이다.</p>
+        <div class="sec"><span>발생 조건</span></div>
+        <div class="bar"><span class="tag">부품 10 이상</span><span class="tag">이식 수술</span><span class="tag">심장 손상</span></div>
+        <div class="sec"><span>기록</span></div><div class="row2"><span class="grow">겪은 횟수</span><span class="mono">1</span></div><div class="row2"><span class="grow">처음 겪은 때</span><span class="mono">14세 6개월 · 폐허 도시 외곽</span></div>
+        <div class="sec"><span>관련</span></div>
+        <div class="bar"><span class="tag">특성 · 튼튼한 위장</span><span class="tag">장비 · 부품</span></div>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>사전 · 변이 상세</figcaption></figure>
+
+  <figure class="cell" data-screen="dictr"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="home">← 홈</button><h2>사전</h2><span class="sub mono">지역 3/8</span></div>
+      <div class="scroll">
+        <div class="seg"><button aria-pressed="false" data-go="dict">몬스터</button><button aria-pressed="false" data-go="dictg">장비</button><button aria-pressed="false" data-go="dictm">변이</button><button aria-pressed="true">지역</button><button aria-pressed="false" data-go="dictt">특성</button></div>
+        <div class="lockline" style="margin-top:10px">다녀간 지역이 여기에 기록돼요 · <b>커스텀</b> 탭의 지역 <b>지정</b>에서 새 창으로 검색해 담으면 확정으로 태어날 수 있어요</div>
+        <div class="sec"><span>다녀간 지역</span><small>3곳</small></div>
+        <div class="slot2" style="margin-bottom:6px"><div class="ph"><span>대</span></div><div class="grow" data-go="dictrd" style="cursor:pointer"><b>지하 대피소</b><small>방문 2회 · 첫 방문 0세 · 최근 3세</small><div class="req"><span class="tag">안전</span> <span class="tag">좁음</span> <span class="tag">집안: 가난·보통</span></div></div><button class="btn small" data-pick="지하 대피소" data-ic="대" data-info="방문 2회 · 첫 방문 0세">여기서 태어나기</button></div><div class="slot2" style="margin-bottom:6px"><div class="ph"><span>마</span></div><div class="grow" data-go="dictrd" style="cursor:pointer"><b>외곽 마을</b><small>방문 1회 · 첫 방문 7세</small><div class="req"><span class="tag">거래</span> <span class="tag w">새로움</span> <span class="tag">집안: 가난</span></div></div><button class="btn small" data-pick="외곽 마을" data-ic="마" data-info="방문 1회 · 첫 방문 7세">여기서 태어나기</button></div><div class="slot2" style="margin-bottom:6px"><div class="ph"><span>검</span></div><div class="grow" data-go="dictrd" style="cursor:pointer"><b>낡은 검문소</b><small>방문 1회 · 첫 방문 17세</small><div class="req"><span class="tag">단말기</span> <span class="tag">집안: 보통·부유</span></div></div><button class="btn small" data-pick="낡은 검문소" data-ic="검" data-info="방문 1회 · 첫 방문 17세">여기서 태어나기</button></div>
+        <div class="sec"><span>아직 가 보지 못한 곳</span><small>5곳</small></div>
+        <div class="row2"><div class="ph" style="width:44px;height:44px"><span>?</span></div><div class="grow"><b>???</b><small>다녀가면 기록돼요</small></div><span class="tag">미발견</span></div>
+        <div class="row2"><div class="ph" style="width:44px;height:44px"><span>?</span></div><div class="grow"><b>???</b><small>다녀가면 기록돼요</small></div><span class="tag">미발견</span></div>
+        <div class="row2"><span class="grow sub">… 3곳 더</span></div>
+        <div class="lockline" style="margin-top:12px">지정하면 지역은 확정, 집안은 랜덤이에요 · 사전은 삶이 끝나도 남아요</div>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>사전 · 지역 (다녀간 곳은 확정 출생 가능)</figcaption></figure>
+
+  <figure class="cell" data-screen="dictrd"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="dictr">← 목록</button><h2>지하 대피소</h2><span class="tag k">지역</span></div>
+      <div class="scroll">
+        <div class="ph" style="height:180px"><span>지역 이미지</span></div>
+        <div class="sec"><span>기록</span></div><div class="row2"><span class="grow">방문</span><span class="mono">2회</span></div><div class="row2"><span class="grow">첫 방문</span><span class="mono">0세</span></div><div class="row2"><span class="grow">최근 방문</span><span class="mono">3세 5개월</span></div>
+        <div class="sec"><span>특징</span></div>
+        <div class="bar"><span class="tag">안전</span><span class="tag">좁음</span><span class="tag">식량 부족</span></div>
+        <p style="margin:8px 0">멸망 전에 만들어 둔 지하 시설. 문이 두껍고 공기가 탁하다. 오래 있을수록 바깥을 모르게 된다.</p>
+        <div class="sec"><span>여기서 태어나면</span><small>집안 분포</small></div>
+        <div class="row2"><span class="grow">가난</span><span class="mono">50%</span></div><div class="bar2"><i style="width:50%"></i></div>
+        <div class="row2"><span class="grow">보통</span><span class="mono">40%</span></div><div class="bar2"><i style="width:40%"></i></div>
+        <div class="row2"><span class="grow">부유</span><span class="mono">10%</span></div><div class="bar2"><i style="width:10%"></i></div>
+        <div class="sec"><span>만날 수 있는 것</span></div>
+        <div class="bar"><span class="tag">몬스터 · 슬라임</span><span class="tag">장비 · 통조림</span><span class="tag">사건 #030</span></div>
+        <button class="btn primary block" style="margin-top:14px;min-height:52px" data-pick="지하 대피소" data-ic="대" data-info="방문 2회 · 첫 방문 0세">커스텀에서 여기서 태어나기</button>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>사전 · 지역 상세</figcaption></figure>
+
+  <figure class="cell" data-screen="dictt"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="home">← 홈</button><h2>사전</h2><span class="sub mono">특성 8/20</span></div>
+      <div class="scroll">
+        <div class="seg"><button aria-pressed="false" data-go="dict">몬스터</button><button aria-pressed="false" data-go="dictg">장비</button><button aria-pressed="false" data-go="dictm">변이</button><button aria-pressed="false" data-go="dictr">지역</button><button aria-pressed="true">특성</button></div>
+        <div class="lockline" style="margin-top:10px">기본 특성은 처음부터 쓸 수 있고, 나머지는 <b>랜덤으로 살며 겪어야</b> 여기에 기록돼 <b>커스텀</b>에서 쓸 수 있어요</div>
+        <div class="sec"><span>기본 특성</span><small>3개</small></div>
+        <div class="slot2" style="margin-bottom:6px"><div class="ph"><span>손</span></div><div class="grow"><b>손재주</b><small>부품·수리 선택지</small></div><span class="tag">기본</span></div><div class="slot2" style="margin-bottom:6px"><div class="ph"><span>눈</span></div><div class="grow"><b>눈썰미</b><small>숨은 물건을 찾기 쉬움</small></div><span class="tag">기본</span></div><div class="slot2" style="margin-bottom:6px"><div class="ph"><span>끈</span></div><div class="grow"><b>끈기</b><small>허기를 조금 더 버팀</small></div><span class="tag">기본</span></div>
+        <div class="sec"><span>긍정 +</span><small>3 / 8</small></div>
+        <div class="slot2" data-go="dicttd" style="margin-bottom:6px"><div class="ph"><span>야</span></div><div class="grow"><b>야간 시야</b><small>밤·지하에서 선택지가 열림</small><div class=req>랜덤에서 2번 겪음 · 지하 대피소</div></div><span class="tag k">+1</span></div><div class="slot2" data-go="dicttd" style="margin-bottom:6px"><div class="ph"><span>튼</span></div><div class="grow"><b>튼튼한 위장</b><small>허기가 천천히 참</small><div class=req>랜덤에서 1번 겪음</div></div><span class="tag k">+1</span></div><div class="slot2" data-go="dicttd" style="margin-bottom:6px"><div class="ph"><span>말</span></div><div class="grow"><b>말발</b><small>거래·설득 선택지</small><div class=req>랜덤에서 1번 겪음 · 외곽 마을</div></div><span class="tag k">+1</span> <span class="tag w">새로움</span></div><div class="slot2" style="margin-bottom:6px;border-style:dashed"><div class="ph"><span>?</span></div><div class="grow"><b>???</b><small>랜덤에서 겪으면 기록돼요</small></div><span class="tag">+?</span></div><div class="slot2" style="margin-bottom:6px;border-style:dashed"><div class="ph"><span>?</span></div><div class="grow"><b>???</b><small>랜덤에서 겪으면 기록돼요</small></div><span class="tag">+?</span></div>
+        <div class="sec"><span>부정 −</span><small>2 / 9</small></div>
+        <div class="slot2" data-go="dicttd" style="margin-bottom:6px"><div class="ph"><span>약</span></div><div class="grow"><b>약한 체질</b><small>병·침식에 취약</small><div class=req>랜덤에서 1번 겪음</div></div><span class="tag">−1</span></div><div class="slot2" data-go="dicttd" style="margin-bottom:6px"><div class="ph"><span>겁</span></div><div class="grow"><b>겁쟁이</b><small>전투 선택 시간 −2초</small><div class=req>랜덤에서 1번 겪음</div></div><span class="tag">−1</span></div><div class="slot2" style="margin-bottom:6px;border-style:dashed"><div class="ph"><span>?</span></div><div class="grow"><b>???</b><small>랜덤에서 겪으면 기록돼요</small></div><span class="tag">−?</span></div><div class="slot2" style="margin-bottom:6px;border-style:dashed"><div class="ph"><span>?</span></div><div class="grow"><b>???</b><small>랜덤에서 겪으면 기록돼요</small></div><span class="tag">−?</span></div>
+        <div class="lockline" style="margin-top:12px">긍정 특성은 점수가 올라가고(+), 부정 특성은 점수가 내려가요(−) · 점수 2 이하로 맞추면 플레이할 수 있어요</div>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>사전 · 특성 (랜덤에서 겪은 특성만 쓸 수 있음)</figcaption></figure>
+
+  <figure class="cell" data-screen="dicttd"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="dictt">← 목록</button><h2>야간 시야</h2><span class="tag k">긍정 +1</span></div>
+      <div class="scroll">
+        <div class="ph" style="height:140px"><span>특성 이미지</span></div>
+        <div class="sec"><span>정보</span></div><div class="row2"><span class="grow">분류</span><span class="mono">긍정 특성</span></div><div class="row2"><span class="grow">점수</span><span class="mono">+1 (고르면 특성 점수가 올라요)</span></div><div class="row2"><span class="grow">해금</span><span class="mono">랜덤에서 2번 겪음</span></div>
+        <div class="sec"><span>효과</span></div>
+        <div class="row2"><span class="grow">밤 · 지하에서 열리는 선택지가 생긴다</span><span class="tag">+</span></div>
+        <div class="row2"><span class="grow">어두운 곳 전투에서 명중이 오른다</span><span class="tag">+</span></div>
+        <div class="sec"><span>설명</span></div>
+        <p style="margin:6px 0">빛이 거의 없어도 윤곽을 알아본다. 지하에서 태어나 오래 살았거나, 눈이 어둠에 맞게 변한 사람에게 흔하다.</p>
+        <div class="sec"><span>겪은 기록</span></div><div class="row2"><span class="grow">3세 5개월</span><span class="mono">지하 대피소</span></div><div class="row2"><span class="grow">17세 2개월</span><span class="mono">침식 지대</span></div>
+        <div class="sec"><span>관련</span></div>
+        <div class="bar"><span class="tag">변이 · 장기 감염</span><span class="tag">지역 · 지하 대피소</span><span class="tag">부정 특성 · 약한 체질</span></div>
+        <button class="btn primary block" style="margin-top:14px;min-height:52px" data-go="create" data-open-tab="custom">커스텀에서 고르기</button>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>사전 · 특성 상세</figcaption></figure>
+
+  <figure class="cell" data-screen="ach"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="home">← 홈</button><h2>업적</h2><span class="sub mono">6/48</span></div>
+      <div class="scroll">
+        <div class="bar2"><i style="width:12.5%"></i></div>
+        <div class="seg" style="margin-top:8px"><button aria-pressed="true">전체</button><button aria-pressed="false">생존</button><button aria-pressed="false">변이</button><button aria-pressed="false">지역</button><button aria-pressed="false">이야기</button></div>
+        <div class="sec"><span>달성</span><small>6개</small></div>
+        <div class="slot2" style="margin-bottom:6px"><div class="ph"><span>울</span></div><div class="grow"><b>첫 울음</b><small>처음으로 태어났다</small></div><span class="tag k">달성</span></div><div class="slot2" style="margin-bottom:6px"><div class="ph"><span>1</span></div><div class="grow"><b>한 살</b><small>12개월을 넘겼다</small></div><span class="tag k">달성</span></div><div class="slot2" style="margin-bottom:6px;border-width:3px"><div class="ph"><span>침</span></div><div class="grow"><b>침식의 맛</b><small>침식 변이를 처음 겪었다</small></div><span class="tag w">새로움</span></div>
+        <div class="sec"><span>진행 중</span><small>3개</small></div>
+        <div class="slot2" style="margin-bottom:6px"><div class="ph"><span>곳</span></div><div class="grow"><b>다녀간 곳</b><small>서로 다른 지역 5곳에 다녀가기</small><div class="bar2" style="margin-top:4px"><i style="width:60%"></i></div></div><span class="tag mono">3/5</span></div><div class="slot2" style="margin-bottom:6px"><div class="ph"><span>고</span></div><div class="grow"><b>고블린 사냥꾼</b><small>고블린 10마리 처치</small><div class="bar2" style="margin-top:4px"><i style="width:60%"></i></div></div><span class="tag mono">6/10</span></div><div class="slot2" style="margin-bottom:6px"><div class="ph"><span>허</span></div><div class="grow"><b>허기와의 싸움</b><small>허기 90 이상에서 한 달 버티기</small><div class="bar2" style="margin-top:4px"><i style="width:0%"></i></div></div><span class="tag mono">0/1</span></div>
+        <div class="sec"><span>숨김</span><small>2개</small></div>
+        <div class="slot2" style="margin-bottom:6px;border-style:dashed"><div class="ph"><span>?</span></div><div class="grow"><b>???</b><small>조건이 숨겨져 있어요</small></div></div>
+        <div class="slot2" style="margin-bottom:6px;border-style:dashed"><div class="ph"><span>?</span></div><div class="grow"><b>???</b><small>끝에 닿으면 열릴지도 몰라요</small></div></div>
+        <div class="lockline" style="margin-top:12px">업적은 삶이 끝나도 남아요 · 달성한 삶의 나이와 시드가 함께 기록돼요</div>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>업적 (사전과 설정 사이 메뉴)</figcaption></figure>
+
+  <figure class="cell" data-screen="set"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="home">← 홈</button><h2>설정</h2></div>
+      <div class="scroll">
+        <div class="sec"><span>저장</span></div>
+        <div class="row2"><div class="grow"><b>자동 저장</b><small>장면이 바뀔 때마다</small></div><div class="toggle on"></div></div>
+        <div class="row2"><div class="grow"><b>저장 파일 내보내기</b><small>게임 + 사전 전체 .json</small></div><button class="btn small">내보내기</button></div>
+        <div class="row2"><div class="grow"><b>저장 파일 가져오기</b><small>덮어쓰기 전에 확인</small></div><button class="btn small">가져오기</button></div>
+        <div class="sec"><span>시간</span></div>
+        <div class="row2"><div class="grow"><b>시간이 흐르는 방식</b><small>한 번에 한 달씩</small></div></div>
+        <div class="seg"><button aria-pressed="false">1달씩</button><button aria-pressed="true">결정까지</button><button aria-pressed="false">자동 배속</button></div>
+        <div class="row2"><div class="grow"><b>특별한 일 없는 달은 넘기기</b><small>넘긴 달은 로그에 한 줄로 요약</small></div><div class="toggle on"></div></div>
+        <div class="row2"><div class="grow"><b>무거운 장면 줄이기</b><small>묘사를 순하게</small></div><div class="toggle"></div></div>
+        <div class="sec"><span>전투</span></div>
+        <div class="row2"><div class="grow"><b>타이머 속도</b><small>선택 제한 시간</small></div></div>
+        <div class="seg"><button aria-pressed="false">느림 15s</button><button aria-pressed="true">보통 10s</button><button aria-pressed="false">빠름 6s</button></div>
+        <div class="row2"><div class="grow"><b>타이머 일시정지</b><small>메뉴 열면 멈춤</small></div><div class="toggle on"></div></div>
+        <div class="sec"><span>화면</span></div>
+        <div class="row2"><div class="grow"><b>글자 크기</b></div></div>
+        <div class="seg"><button aria-pressed="false">작게</button><button aria-pressed="true">보통</button><button aria-pressed="false">크게</button></div>
+        <div class="row2"><div class="grow"><b>글자 나타나는 속도</b></div></div>
+        <div class="seg"><button aria-pressed="false">즉시</button><button aria-pressed="true">보통</button><button aria-pressed="false">천천히</button></div>
+        <div class="row2"><div class="grow"><b>고대비 · 굵은 선</b></div><div class="toggle"></div></div>
+        <div class="sec"><span>소리</span></div>
+        <div class="row2"><div class="grow"><b>효과음</b></div><div class="toggle on"></div></div>
+        <div class="row2"><div class="grow"><b>음악</b></div><div class="toggle"></div></div>
+        <div class="sec"><span>데이터</span></div>
+        <div class="row2"><div class="grow"><b>사전 초기화</b><small>되돌릴 수 없어요</small></div><button class="btn small" style="border-style:dashed">초기화</button></div>
+        <div class="row2"><div class="grow"><b>전체 삭제</b><small>저장 · 사전 · 설정</small></div><button class="btn small" style="border-style:dashed">삭제</button></div>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>설정</figcaption></figure>
+
+  <!-- 7. 탐험 (게임 화면 기본 틀) -->
+  <figure class="cell" data-screen="explore"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen"><div class="game">
+      <div class="gtop">
+        <button class="sq" data-go="set" aria-label="메뉴">☰</button>
+        <div class="gmid"><b>3세 5개월</b><small>멸망 +5개월 · 지하 대피소</small></div>
+        <div class="gst"><div class="gl"><span>허기</span><div class="bar2"><i style="width:38%"></i></div><b>38</b></div><div class="gl"><span>돈</span><b>120</b></div></div>
+      </div>
+      <div class="gline"></div>
+      <div class="gmain">
+        <aside class="rail l"><h4>급소</h4><button class="cell-b" data-go="body">머리<em>원</em></button><button class="cell-b" data-go="body">목<em>원</em></button><button class="cell-b" data-go="body">심장<em>원</em></button><button class="cell-b" data-go="body">장기<em>침</em></button><button class="cell-b" data-go="body">척추<em>원</em></button><button class="cell-b" data-go="body">전체<em>⋯</em></button></aside>
+        <section class="gstage">
+          <div class="head2"><span>이번 달</span><span class="mono">#030</span></div>
+          <div class="ph art"><span>장면 일러스트</span></div>
+          <div class="log">
+            <p class="sys skip">▸ 3세 1~4개월 · 특별한 일 없이 지나감 · 허기 +12</p>
+            <p>지하 대피소의 불이 깜박인다. 엄마가 마지막 통조림을 열며 아빠에게 낮게 속삭인다. "이번 달은 버틸 수 있어."</p>
+            <p>위에서 무언가 무너지는 소리가 들린다. 바닥에서 녹슨 열쇠가 반짝인다.</p>
+            <p class="me">숨을 쉴 때마다 폐가 조금 쌕쌕거린다.</p>
+            <p class="sys">허기 +3 · 한 달이 지났다</p>
+          </div>
+        </section>
+        <aside class="rail r"><h4>가방 7/12</h4><button class="cell-b" data-go="inv">쇠파이프<em class="k">장</em></button><button class="cell-b" data-go="inv">통조림<em>3</em></button><button class="cell-b" data-go="inv">붕대<em>2</em></button><button class="cell-b" data-go="inv">열쇠<em class="w">새</em></button><button class="cell-b" data-go="inv">부품<em>12</em></button><button class="cell-b" data-go="inv">전체<em>⋯</em></button></aside>
+      </div>
+      <div class="gbot">
+        <div class="q"><span>이번 달 어떻게 할까?</span><span class="mono">1 / 2</span></div>
+        <div class="choices">
+          <button class="btn"><span class="n">1</span>엄마 품에서 울음을 터뜨린다</button>
+          <button class="btn"><span class="n">2</span>아빠 손을 잡고 첫걸음을 떼 본다</button>
+          <button class="btn" data-go="inv"><span class="n">3</span>바닥의 열쇠를 주워 가방에 넣는다 <span class="tag w" style="margin-left:auto">얻음</span></button>
+          <button class="btn" data-go="battle"><span class="n">4</span>가만히 위의 소리를 듣는다</button>
+        </div>
+      </div>
+    </div></div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>탐험 · 게임 화면 기본 틀 (유아기)</figcaption></figure>
+
+  <!-- 8. 전투 -->
+  <figure class="cell" data-screen="battle"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen"><div class="game">
+      <div class="gtop">
+        <button class="sq" data-go="explore" aria-label="도망">×</button>
+        <div class="gmid"><b>전투 · 19세 2개월</b><small>멸망 +1년 2개월 · 주변 적 3</small></div>
+        <div class="gst"><div class="gl"><span>허기</span><div class="bar2"><i style="width:71%"></i></div><b>71</b></div><div class="gl"><span>돈</span><b>48</b></div></div>
+      </div>
+      <div class="gline"></div>
+      <div class="gmain">
+        <aside class="rail l"><h4>급소</h4><button class="cell-b" data-go="body">머리<em>원</em></button><button class="cell-b" data-go="body">목<em class="w">!</em></button><button class="cell-b" data-go="body">심장<em class="k">대</em></button><button class="cell-b" data-go="body">장기<em>침</em></button><button class="cell-b" data-go="body">척추<em>원</em></button><button class="cell-b" data-go="body">전체<em>⋯</em></button></aside>
+        <section class="gstage">
+          <div class="timer"><div class="t"><span>선택 시간</span><span>06.2s</span></div><div class="bar2"><i></i></div></div>
+          <div class="ph art" style="height:84px"><span>전투 장면</span></div>
+          <div class="targets">
+            <button class="cell-b" aria-pressed="true">고블린1<span class="pips"><i class="f"></i><i class="f"></i><i></i></span></button>
+            <button class="cell-b">고블린2<span class="pips"><i class="f"></i><i class="f"></i><i class="f"></i></span></button>
+            <button class="cell-b">트롤<span class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></button>
+          </div>
+          <div class="log">
+            <p>고블린이 달려든다! 뒤에서 트롤이 곤봉을 끌며 다가온다.</p>
+            <p class="me">의수로 막았다. 팔뼈가 울린다. 목 쪽으로 칼날이 스쳤다.</p>
+            <p>시간이 지나면 <b>적이 먼저 움직인다.</b></p>
+            <p class="sys">트롤이 공격 범위에 들어왔다</p>
+          </div>
+        </section>
+        <aside class="rail r"><h4>가방 7/12</h4><button class="cell-b" data-go="inv">쇠파이프<em class="k">장</em></button><button class="cell-b" data-go="inv">붕대<em>2</em></button><button class="cell-b" data-go="inv">통조림<em>3</em></button><button class="cell-b" data-go="inv">단검<em>1</em></button><button class="cell-b" data-go="inv">전체<em>⋯</em></button></aside>
+      </div>
+      <div class="gbot">
+        <div class="q"><span>공격 방식 · 대상: 고블린1</span><span class="tag w">06s</span></div>
+        <div class="acts">
+          <button class="btn primary"><span>근접</span><small>쇠파이프</small></button>
+          <button class="btn"><span>이식형</span><small>뼈 가시</small></button>
+          <button class="btn"><span>대체형</span><small>의수 충격</small></button>
+          <button class="btn"><span>방어</span><small>피해 −50%</small></button>
+          <button class="btn"><span>회피</span><small>다리 상태 영향</small></button>
+          <button class="btn" data-go="inv"><span>가방</span><small>붕대·통조림</small></button>
+        </div>
+      </div>
+    </div></div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>전투 · 실시간 턴제 (성인기 예시)</figcaption></figure>
+
+  <!-- 9. 신체 · 장비 -->
+  <figure class="cell" data-screen="body"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="explore">← 닫기</button><h2>몸 상태</h2><span class="sub mono">3세 5개월</span></div>
+      <div class="scroll">
+        <div class="sec"><span>급소</span><small>손상되면 위험한 곳</small></div>
+        <div class="vitals"><div class="vital"><div class="vh"><b>머리</b><span class="tag">원본</span></div><div class="bar2"><i style="width:100%"></i></div><small>정상</small></div><div class="vital"><div class="vh"><b>목</b><span class="tag">원본</span></div><div class="bar2"><i style="width:100%"></i></div><small>정상</small></div><div class="vital"><div class="vh"><b>심장</b><span class="tag k">대체</span></div><div class="bar2"><i style="width:75%"></i></div><small>인공 심장 · 내구 9/12</small></div><div class="vital"><div class="vh"><b>장기</b><span class="tag">침식 1</span></div><div class="bar2"><i style="width:60%"></i></div><small>폐가 약해짐</small></div><div class="vital"><div class="vh"><b>척추</b><span class="tag">원본</span></div><div class="bar2"><i style="width:100%"></i></div><small>정상</small></div></div>
+        <div class="sec"><span>변이 종류</span></div>
+        <div class="kinds"><div><b>원</b>원본</div><div><b>침</b>침식</div><div><b>감</b>감염</div><div><b>대</b>대체</div><div><b>창</b>창조</div></div>
+        <p class="sub" style="margin:6px 0 0">얼굴 · 몸통 · 심장 · 장기 · 뼈 · 팔 · 다리 모든 부위가 변이할 수 있어요.</p>
+        <div class="sec"><span>전체 몸</span><small>부위를 눌러 자세히</small></div>
+        <div class="tree">
+          <details open><summary><span>심장 · 장기</span></summary>
+            <div class="part sel"><span class="grow">심장</span><span class="tag k">대체</span></div><div class="part"><span class="grow">폐</span><span class="tag">침식 1</span></div><div class="part"><span class="grow">위</span><span class="tag">원본</span></div><div class="part"><span class="grow">간</span><span class="tag">원본</span></div><div class="part"><span class="grow">신장</span><span class="tag">원본</span></div><div class="part"><span class="grow">장</span><span class="tag">원본</span></div>
+          </details>
+          <details><summary><span>뼈</span></summary><div class="part"><span class="grow">두개골</span><span class="tag">원본</span></div><div class="part"><span class="grow">척추</span><span class="tag">원본</span></div><div class="part"><span class="grow">갈비뼈</span><span class="tag">침식 2</span></div><div class="part"><span class="grow">팔뼈 (오른)</span><span class="tag k">대체</span></div><div class="part"><span class="grow">팔뼈 (왼)</span><span class="tag">원본</span></div><div class="part"><span class="grow">다리뼈</span><span class="tag">원본</span></div>
+          </details>
+          <details><summary><span>팔</span></summary><div class="part"><span class="grow">왼팔 · 왼손</span><span class="tag">원본</span></div><div class="part"><span class="grow">오른팔 · 오른손</span><span class="tag k">대체</span></div>
+          </details>
+          <details><summary><span>다리</span></summary><div class="part"><span class="grow">왼다리 · 왼발</span><span class="tag">침식 1</span></div><div class="part"><span class="grow">오른다리 · 오른발</span><span class="tag">원본</span></div>
+          </details>
+          <details><summary><span>얼굴 · 몸통</span></summary><div class="part"><span class="grow">왼눈 · 오른눈 · 코 · 입 · 귀</span><span class="tag">원본</span></div><div class="part"><span class="grow">몸통</span><span class="tag">원본</span></div>
+          </details>
+        </div>
+        <div class="sec"><span>선택한 부위</span></div>
+        <div class="slot2" style="border-width:3px"><div class="ph"><span>심</span></div><div class="grow"><b>심장 · 인공 심장</b><small>대체 · 내구 9/12</small><div class="req">생존 필수 장기 · 허기가 더 빨리 차올라요 (+1/달)</div></div></div>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>몸 상태 (급소 → 전체 몸)</figcaption></figure>
+
+  <!-- 10. 선택 이벤트 -->
+  <figure class="cell" data-screen="inv"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen">
+      <div class="topbar"><button class="btn small" data-go="explore">← 닫기</button><h2>가방</h2><span class="sub mono">7 / 12</span></div>
+      <div class="scroll">
+        <div class="seg"><button aria-pressed="true">전체</button><button aria-pressed="false">장비</button><button aria-pressed="false">소모</button><button aria-pressed="false">재료</button><button aria-pressed="false">기타</button></div>
+        <div class="sec"><span>장비 칸</span><small>눌러서 바꾸기</small></div>
+        <div class="slots">
+          <div class="slot2"><div class="ph"><span>무</span></div><div class="grow"><b>무기</b><small>쇠파이프</small></div><span class="tag k">장착중</span></div>
+          <div class="slot2"><div class="ph"><span>이</span></div><div class="grow"><b>이식형 무기</b><small>비어 있음 · 뼈 가시 이식체 보유</small></div><button class="btn small">이식</button></div>
+          <div class="slot2"><div class="ph"><span>대</span></div><div class="grow"><b>대체형 무기</b><small>오른팔 의수 (몸에 붙어 있음)</small></div><span class="tag">몸</span></div>
+        </div>
+        <div class="sec"><span>물건</span><small>선택이나 진행에서 얻은 것</small></div>
+        <div class="slot2" style="border-width:3px"><div class="ph"><span>열</span></div><div class="grow"><b>녹슨 열쇠</b><small>검문소 보관함을 열 수 있을 것 같다</small><div class="req"><span class="tag w">새로 얻음</span> <span class="tag">기타</span></div></div><button class="btn small" disabled>—</button></div>
+        <div style="height:6px"></div>
+        <div class="slot2"><div class="ph"><span>파</span></div><div class="grow"><b>쇠파이프</b><small>근접 무기 · 공격 +2</small><div class="req"><span class="tag k">장착중</span> <span class="tag">무기</span></div></div><button class="btn small">해제</button></div>
+        <div style="height:6px"></div>
+        <div class="slot2"><div class="ph"><span>단</span></div><div class="grow"><b>녹슨 단검</b><small>근접 무기 · 빠름</small><div class="req"><span class="tag">무기</span></div></div><button class="btn small primary">장비</button></div>
+        <div style="height:6px"></div>
+        <div class="slot2"><div class="ph"><span>뼈</span></div><div class="grow"><b>뼈 가시 이식체</b><small>이식형 무기 · 이식 수술 필요</small><div class="req"><span class="tag">이식형</span></div></div><button class="btn small">이식</button></div>
+        <div style="height:6px"></div>
+        <div class="slot2"><div class="ph"><span>통</span></div><div class="grow"><b>통조림 ×3</b><small>허기 −30</small><div class="req"><span class="tag">소모</span></div></div><button class="btn small">먹기</button></div>
+        <div style="height:6px"></div>
+        <div class="slot2"><div class="ph"><span>붕</span></div><div class="grow"><b>붕대 ×2</b><small>출혈을 멈춘다</small><div class="req"><span class="tag">소모</span></div></div><button class="btn small">사용</button></div>
+        <div style="height:6px"></div>
+        <div class="slot2"><div class="ph"><span>부</span></div><div class="grow"><b>부품 ×12</b><small>대체·창조 변이에 쓰는 재료</small><div class="req"><span class="tag">재료</span></div></div><button class="btn small" disabled>—</button></div>
+        <div class="lockline" style="margin-top:12px">물건을 눌러 설명을 보고 장비·사용·버리기를 고를 수 있어요</div>
+      </div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>인벤토리 (얻은 물건 · 장비 · 사용)</figcaption></figure>
+
+  <figure class="cell" data-screen="choice"><div class="slot"><div class="phone-scale"><div class="phone">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="screen"><div class="game">
+      <div class="gtop">
+        <button class="sq" data-go="set" aria-label="메뉴">☰</button>
+        <div class="gmid"><b>17세 8개월</b><small>멸망 +14년 8개월 · 낡은 검문소</small></div>
+        <div class="gst"><div class="gl"><span>허기</span><div class="bar2"><i style="width:52%"></i></div><b>52</b></div><div class="gl"><span>돈</span><b>48</b></div></div>
+      </div>
+      <div class="gline"></div>
+      <div class="gmain">
+        <aside class="rail l"><h4>급소</h4><button class="cell-b" data-go="body">머리<em>원</em></button><button class="cell-b" data-go="body">목<em>원</em></button><button class="cell-b" data-go="body">심장<em class="k">대</em></button><button class="cell-b" data-go="body">장기<em>침</em></button><button class="cell-b" data-go="body">척추<em>원</em></button><button class="cell-b" data-go="body">전체<em>⋯</em></button></aside>
+        <section class="gstage">
+          <div class="head2"><span>선택</span><span class="mono">#212</span></div>
+          <div class="ph art"><span>장면 일러스트</span></div>
+          <div class="log">
+            <p>검문소 문이 반쯤 열려 있다. 안쪽에서 낮은 목소리가 들린다. "들어와. 거래하자."</p>
+            <p>문 옆 단말기에는 팔 모양의 인식 홈이 나 있다.</p>
+            <p class="sys">당신의 몸과 가방이 선택지를 바꾼다</p>
+          </div>
+        </section>
+        <aside class="rail r"><h4>가방 7/12</h4><button class="cell-b" data-go="inv">쇠파이프<em class="k">장</em></button><button class="cell-b" data-go="inv">통조림<em>3</em></button><button class="cell-b" data-go="inv">붕대<em>2</em></button><button class="cell-b" data-go="inv">열쇠<em>1</em></button><button class="cell-b" data-go="inv">부품<em>12</em></button><button class="cell-b" data-go="inv">전체<em>⋯</em></button></aside>
+      </div>
+      <div class="gbot">
+        <div class="q"><span>이번 달 어떻게 할까?</span><span class="mono">5개 중 4개 가능</span></div>
+        <div class="choices">
+          <button class="btn"><span class="n">1</span>안으로 들어가 거래한다</button>
+          <button class="btn"><span class="n">2</span>단말기에 의수를 대 본다 <span class="tag k" style="margin-left:auto">대체 팔</span></button>
+          <button class="btn"><span class="n">3</span>열쇠로 옆 보관함을 연다 <span class="tag k" style="margin-left:auto">열쇠</span></button>
+          <button class="btn" disabled><span class="n">4</span>목소리를 흉내 낸다 <span class="tag" style="margin-left:auto">잠김 · 입 변이</span></button>
+        </div>
+      </div>
+    </div></div>
+    <div class="gesture"><i></i></div>
+  </div></div></div><figcaption>선택 이벤트 · 몸에 따라 달라지는 선택지</figcaption></figure>
+
+  </div>
+    </div></div>
+  <p class="note">특별한 사건이 없는 달은 멈추지 않고 자동으로 넘어가요(로그에 "특별한 일 없이 지나감"으로 한 줄 요약). 선택이 필요한 달에서만 멈춰요. 하단 선택창은 탐험에서는 글 선택지, 전투에서는 공격 방식 버튼이 돼요. 위 막대의 왼쪽 정사각 버튼은 탐험에서는 메뉴(☰), 전투에서는 도망(×)으로 바뀌어요. 왼쪽 레일은 급소만 보여 주고 누르면 몸 상태 전체를, 오른쪽 레일은 가방이고 누르면 인벤토리를 열어요.</p>
+</div>
+<script>
+// 화면 그룹: 위쪽 칩은 그룹 → (카테고리) → (목록/상세) 순으로 한 줄씩 내려가며 나타난다.
+const S = (k, l) => ({ label: l, screens: [[k, l]] });
+const GROUPS = [
+  { id: 'home', label: '홈', subs: [S('home', '홈')] },
+  { id: 'start', label: '게임 시작', subs: [S('create', '태어나기'), S('regpick', '지역 찾기 (새 창)'), S('traitpick', '특성 고르기 (새 창)')] },
+  { id: 'load', label: '이어서 하기', subs: [S('load', '이어서 하기')] },
+  { id: 'dict', label: '사전', subs: [
+    { label: '몬스터', screens: [['dict', '목록'], ['dictd', '상세']] },
+    { label: '장비', screens: [['dictg', '목록'], ['dictgd', '상세']] },
+    { label: '변이', screens: [['dictm', '목록'], ['dictmd', '상세']] },
+    { label: '지역', screens: [['dictr', '목록'], ['dictrd', '상세']] },
+    { label: '특성', screens: [['dictt', '목록'], ['dicttd', '상세']] } ] },
+  { id: 'ach', label: '업적', subs: [S('ach', '업적')] },
+  { id: 'set', label: '설정', subs: [S('set', '설정')] },
+  { id: 'play', label: '플레이', subs: [S('explore', '탐험'), S('battle', '전투'), S('body', '몸 상태'), S('inv', '인벤토리'), S('choice', '선택 이벤트')] }
+];
+const gscreens = g => g.subs.flatMap(x => x.screens);
+const SCREENS = GROUPS.flatMap(gscreens);
+const findScreen = k => { for (const g of GROUPS) for (const x of g.subs) if (x.screens.some(y => y[0] === k)) return [g, x]; };
+const $ = id => document.getElementById(id);
+const cells = [...document.querySelectorAll('.cell')];
+let cur = (location.hash || '#home').slice(1);
+if (!SCREENS.some(s => s[0] === cur)) cur = 'home';
+
+// ----- 길잡이: 목차 트리(왼쪽) + 경로(위). 고른 화면 하나만 본문에 나온다 -----
+const toc = $('toc'), crumb = $('crumb');
+const openKeys = new Set();           // 사용자가 직접 펼친 가지
+const keyOf = (...p) => p.join('/');
+function pathOf(k) { const f = findScreen(k); const g = f[0], sub = f[1]; return { g, sub, screen: sub.screens.find(x => x[0] === k) }; }
+function makeBtn(cls, text, fn, cur) {
+  const b = document.createElement('button'); b.className = cls; b.type = 'button'; b.textContent = text; b.onclick = fn;
+  if (cur) b.setAttribute('aria-current', 'page'); return b;
+}
+function branch(label, key, isOnPath, firstScreen, children) {
+  const li = document.createElement('li'); li.className = 'grp';
+  const row = document.createElement('div'); row.className = 'row';
+  const open = isOnPath || openKeys.has(key);
+  const fold = makeBtn('fold', open ? '▾' : '▸', () => { open ? openKeys.delete(key) : openKeys.add(key); renderToc(); });
+  fold.setAttribute('aria-label', label + (open ? ' 접기' : ' 펼치기'));
+  row.append(fold, makeBtn('t', label, () => go(firstScreen), false));
+  li.append(row);
+  if (open) { const ul = document.createElement('ul'); children.forEach(c => ul.append(c)); li.append(ul); }
+  return li;
+}
+function leaf(label, k) {
+  const li = document.createElement('li'); const row = document.createElement('div'); row.className = 'row';
+  const sp = document.createElement('span'); sp.style.width = '22px'; sp.style.flex = 'none';
+  row.append(sp, makeBtn('t', label, () => go(k), k === cur)); li.append(row); return li;
+}
+function renderToc() {
+  const p = pathOf(cur), ul = document.createElement('ul');
+  GROUPS.forEach(g => {
+    const first = gscreens(g)[0][0];
+    if (g.subs.length === 1 && g.subs[0].screens.length === 1) { ul.append(leaf(g.label, first)); return; }
+    const kids = g.subs.map(sub => {
+      if (sub.screens.length === 1) return leaf(sub.label, sub.screens[0][0]);
+      const key = keyOf(g.id, sub.label);
+      return branch(sub.label, key, p.sub === sub, sub.screens[0][0], sub.screens.map(([k, l]) => leaf(l, k)));
+    });
+    ul.append(branch(g.label, keyOf(g.id), p.g === g, first, kids));
+  });
+  toc.textContent = ''; toc.append(ul);
+}
+function renderCrumb() {
+  const p = pathOf(cur), items = [['시안', 'home']];
+  items.push([p.g.label, gscreens(p.g)[0][0]]);
+  if (p.g.subs.length > 1) items.push([p.sub.label, p.sub.screens[0][0]]);
+  if (p.sub.screens.length > 1) items.push([p.screen[1], cur]);
+  // 단일 화면 그룹은 그룹 이름 하나로 충분하다 (홈 › 홈 같은 중복 방지)
+  const out = items.filter((x, i, a) => i === 0 || x[0] !== a[i - 1][0]);
+  crumb.textContent = '';
+  out.forEach((x, i) => {
+    if (i) { const s2 = document.createElement('i'); s2.textContent = '›'; crumb.append(s2); }
+    if (i === out.length - 1) { const b2 = document.createElement('b'); b2.textContent = x[0]; b2.setAttribute('aria-current', 'page'); crumb.append(b2); }
+    else crumb.append(makeBtn('', x[0], () => go(x[1])));
+  });
+}
+function fit() {
+  const stage = $('stage'), avail = Math.min(stage.clientWidth || 390, 1180);
+  const s = Math.min(1, avail / 390);
+  cells.forEach(c => {
+    const slot = c.querySelector('.slot'), sc = c.querySelector('.phone-scale');
+    sc.style.transform = `scale(${s})`; slot.style.width = 390 * s + 'px'; slot.style.height = 844 * s + 'px';
+  });
+}
+function render() {
+  cells.forEach(c => { c.hidden = c.dataset.screen !== cur; });
+  renderToc(); renderCrumb();
+  fit();
+}
+function go(k) { cur = k; openKeys.clear(); try { history.replaceState(null, '', '#' + k); } catch (e) {} toc.classList.remove('open'); $('tocBtn').setAttribute('aria-expanded', 'false'); render(); window.scrollTo({ top: 0 }); }
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+$('tocBtn').onclick = () => { const o = toc.classList.toggle('open'); $('tocBtn').setAttribute('aria-expanded', o); };
+$('zonesBtn').onclick = e => {
+  const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+  e.currentTarget.setAttribute('aria-pressed', on); $('page').classList.toggle('zones', on);
+};
+// 시안 안의 선택 버튼(토글/칩/세그먼트)은 눌리는 느낌만
+document.querySelectorAll('.seg,.opts').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.go) return;
+  g.querySelectorAll(':scope > button').forEach(x => x.setAttribute('aria-pressed', x === b));
+}));
+document.querySelectorAll('.phone .chip').forEach(c => c.addEventListener('click', () => c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true')));
+document.querySelectorAll('.toggle').forEach(t => t.addEventListener('click', () => t.classList.toggle('on')));
+
+// 태어나기: 탭 / 지역(랜덤·지정·새 창에서 담기) / 특성 점수 / 슬라이더
+(function () {
+  const tabs = $('ctabs'); if (!tabs) return;
+  const panels = [...document.querySelectorAll('[data-panel]')];
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    panels.forEach(p => { p.hidden = p.dataset.panel !== b.dataset.p; });
+    document.querySelector('[data-screen="create"] .scroll').scrollTop = 0;
+  });
+  // 지역
+  const mode = $('regMode'), rand = $('regRandom'), slot = $('regSlot');
+  function setMode(i) {
+    [...mode.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+    rand.hidden = i === 1; slot.hidden = i === 0;
+  }
+  mode.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode([...mode.children].indexOf(b)); });
+  document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+    $('regIc').textContent = b.dataset.ic; $('regName').textContent = b.dataset.pick; $('regInfo').textContent = b.dataset.info + ' · 확정';
+    slot.style.borderStyle = 'solid'; $('regFind').textContent = '바꾸기'; setMode(1);
+    const ct = document.querySelector('#ctabs [data-p="custom"]'); if (ct) ct.click(); go('create');
+  }));
+  const rq = $('rq');
+  rq.addEventListener('input', () => {
+    const k = rq.value.trim().toLowerCase(); let n = 0;
+    document.querySelectorAll('.rrow').forEach(r => { const show = !k || r.dataset.q.toLowerCase().includes(k); r.hidden = !show; if (show) n++; });
+    $('rcount').textContent = n + '곳'; $('rempty').hidden = n > 0;
+  });
+  // 특성: 고르는 데는 제한이 없다. 점수 = Σ(긍정 +, 부정 −). 직접 선택이면 점수가 2 이하일 때만 플레이(태어나기) 가능.
+  const MAXSTART = 2, trs = [...document.querySelectorAll('.tr[data-cost]')], tmode = $('traitMode');
+  const direct = () => tmode.lastElementChild.getAttribute('aria-pressed') === 'true';
+  const pressed = () => trs.filter(t => t.getAttribute('aria-pressed') === 'true');
+  const score = () => pressed().reduce((a, t) => a + +t.dataset.cost, 0);
+  function fill(id, kind) {
+    const row = $(id); row.textContent = '';
+    const on = pressed().filter(t => t.dataset.kind === kind);
+    if (!on.length) { const e = document.createElement('span'); e.className = 'sub'; e.textContent = '없음'; row.append(e); return; }
+    on.forEach(t => { const e = document.createElement('span'); e.className = 'tag' + (kind === 'pos' ? ' k' : ''); e.textContent = t.querySelector('b').textContent + ' ' + (kind === 'pos' ? '+' : kind === 'neg' ? '−' : '') + (kind === 'basic' ? '' : Math.abs(+t.dataset.cost)); row.append(e); });
+  }
+  function update() {
+    const sc = score(), ok = !direct() || sc <= MAXSTART;
+    $('ptsVal').textContent = sc; $('ptsWin').textContent = sc;
+    const msg = ok ? '✓ 시작할 수 있어요' : '✗ ' + sc + '점이에요 · 2점 이하로 맞춰야 시작할 수 있어요';
+    $('ptsState').textContent = msg; $('ptsWinState').textContent = msg;
+    $('selCount').textContent = pressed().length + '개';
+    fill('sumBasic', 'basic'); fill('sumPos', 'pos'); fill('sumNeg', 'neg');
+    const sb = $('startBtn'); sb.classList.toggle('blocked', !ok); sb.setAttribute('aria-disabled', !ok);
+    const sm = $('startMsg'); sm.hidden = ok; sm.textContent = ok ? '' : '특성 점수 ' + sc + '점 → 2점 이하로 맞추면 시작할 수 있어요';
+  }
+  trs.forEach(t => t.addEventListener('click', () => { t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') !== 'true'); update(); }));
+  tmode.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const r = b === tmode.firstElementChild; $('traitPick').hidden = r; $('traitRandomNote').hidden = !r; update(); });
+  $('startBtn').addEventListener('click', () => {
+    if (direct() && score() > MAXSTART) { const t = document.querySelector('#ctabs [data-p="custom"]'); if (t) t.click(); go('create'); const m = $('startMsg'); m.classList.add('deny'); setTimeout(() => m.classList.remove('deny'), 300); return; }
+    go('explore');
+  });
+  // 특성 창 탭
+  const ttabs = $('ttabs');
+  ttabs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('[data-tpanel]').forEach(p => { p.hidden = p.dataset.tpanel !== b.dataset.tp; }); });
+  document.querySelectorAll('[data-open-tab]').forEach(b => b.addEventListener('click', () => { const t = document.querySelector('#ctabs [data-p="' + b.dataset.openTab + '"]'); if (t) t.click(); }));
+  // 슬라이더
+  $('hunger').addEventListener('input', e => { $('hv').textContent = e.target.value; });
+  $('money').addEventListener('input', e => { $('mv').textContent = e.target.value; });
+  update();
+})();
+window.addEventListener('hashchange', () => { const k = location.hash.slice(1); if (SCREENS.some(s => s[0] === k)) { cur = k; render(); } });
+window.addEventListener('resize', fit);
+render();
+</script>
+</body>
+</html>
