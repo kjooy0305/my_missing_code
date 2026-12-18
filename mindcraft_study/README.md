@@ -14,12 +14,12 @@ zip 으로 이미 묶여 있습니다. **다운로드해서 폴더에 넣기만 
 
 | 무엇 | 다운로드 | 넣는 곳 |
 |---|---|---|
-| **데이터팩** | [study_room_datapack.zip](https://github.com/kjooy0305/mindcraft_study/releases/latest/download/study_room_datapack.zip) | `<월드 폴더>/datapacks/` |
-| **리소스팩** | [study_room_resourcepack.zip](https://github.com/kjooy0305/mindcraft_study/releases/latest/download/study_room_resourcepack.zip) | `<.minecraft>/resourcepacks/` |
+| **데이터팩** | [study_room_datapack.zip](https://github.com/kjooy0305/my_missing_code/raw/main/mindcraft_study/dist/study_room_datapack.zip) | `<월드 폴더>/datapacks/` |
+| **리소스팩** | [study_room_resourcepack.zip](https://github.com/kjooy0305/my_missing_code/raw/main/mindcraft_study/dist/study_room_resourcepack.zip) | `<.minecraft>/resourcepacks/` |
 
 > 위 링크는 항상 **최신 릴리즈**를 받습니다.
 > 저장소에서 직접 받으려면 [`dist/`](dist/) 폴더의 파일을 열고 **Download raw file** 을 누르세요.
-> 전체 릴리즈 목록: [Releases](https://github.com/kjooy0305/mindcraft_study/releases)
+> 전체 릴리즈 목록: [dist 폴더](https://github.com/kjooy0305/my_missing_code/tree/main/mindcraft_study/dist)
 
 ### 설치 3단계
 
@@ -59,7 +59,7 @@ zip 만 받아 쓸 거면 이 절은 건너뛰세요. **내용을 고쳐서 쓰�
 
 ```bash
 # 1) 저장소 받기
-git clone https://github.com/kjooy0305/mindcraft_study.git
+git clone https://github.com/kjooy0305/my_missing_code.git
 cd mindcraft_study
 
 # 2) 내 버전에 pack_format 맞추기 (권장)

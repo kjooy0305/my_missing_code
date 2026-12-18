@@ -391,7 +391,7 @@ def we_handle(chat_id, text):
                 _sh(["git", "pull", "--rebase", "origin", "main"])
                 p1, po = _sh(["git", "push", "origin", "main"])
         note = "" if p1 == 0 else f"\n(푸시는 실패했어요: {_short(po, 300)})"
-        send(chat_id, f"반영했어요 ({applied}개)." + (" 푸시까지 끝났어요." if p1 == 0 else "") + f"\n{_short(out, 1200)}{note}\nhttps://kjooy0305.github.io/i_can_do_it_game-/world/")
+        send(chat_id, f"반영했어요 ({applied}개)." + (" 푸시까지 끝났어요." if p1 == 0 else "") + f"\n{_short(out, 1200)}{note}\nhttps://kjooy0305.github.io/my_missing_code/i_can_do_it_game-/world/")
         return True
     return False
 

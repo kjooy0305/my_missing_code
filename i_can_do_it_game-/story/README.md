@@ -22,4 +22,4 @@
 3. 국가마다 평민 이야기 씨앗을 골라 한 편씩 써 본다.
 4. 써 본 이야기에서 규칙서에 없던 규칙이 생기면 규칙서에 옮긴다.
 
-세계관 노트: https://kjooy0305.github.io/i_can_do_it_game-/world/ · 배경 그림 도감: https://kjooy0305.github.io/i_can_do_it_game-/game/scenes.html
+세계관 노트: https://kjooy0305.github.io/my_missing_code/i_can_do_it_game-/world/ · 배경 그림 도감: https://kjooy0305.github.io/my_missing_code/i_can_do_it_game-/game/scenes.html

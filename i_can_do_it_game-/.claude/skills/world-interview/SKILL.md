@@ -40,7 +40,7 @@ description: 세계관 노트(world/data.js)를 채우기 위한 인터뷰 모�
 6. **기록·커밋·푸시** — `docs/interview-log.md` 맨 아래에 묶음 하나당 한 줄 추가(날짜 · 질문들 · 답들 · 반영한 줄 id). 커밋 메시지 `세계관: <줄 제목들> — <한 줄 요약>`. 푸시까지 한 번에.
 7. **답장** — 짧게:
    - `반영:` 파트별 한 줄씩 (`[줄 제목] 핵심에 들어간 한 줄`)
-   - 링크: `https://kjooy0305.github.io/i_can_do_it_game-/world/` (사전 항목은 `#<id>`)
+   - 링크: `https://kjooy0305.github.io/my_missing_code/i_can_do_it_game-/world/` (사전 항목은 `#<id>`)
    - 바로 다음 질문 묶음 (2번 형식)
 
 ## 큰 분류 (sections) — 사이트의 맨 위 목차
