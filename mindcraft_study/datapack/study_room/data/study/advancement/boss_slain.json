@@ -1,0 +1,27 @@
+{
+  "parent": "study:root",
+  "display": {
+    "icon": { "id": "minecraft:netherite_sword", "count": 1 },
+    "title": { "text": "감시자 토벌", "color": "dark_red", "bold": true },
+    "description": { "text": "고대의 감시자를 물리쳤다", "color": "gray" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed_boss": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:zombie",
+          "nbt": "{Tags:[\"study.boss\"]}"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "experience": 500,
+    "function": "study:reward/boss_slain"
+  }
+}

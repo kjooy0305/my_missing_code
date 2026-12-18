@@ -1,0 +1,17 @@
+{
+  "display": {
+    "icon": { "id": "minecraft:enchanted_book", "count": 1 },
+    "title": { "text": "Study Room", "color": "gold", "bold": true },
+    "description": { "text": "마인크래프트 커맨드 학습실", "color": "gray" },
+    "frame": "task",
+    "background": "minecraft:textures/block/deepslate_bricks.png",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

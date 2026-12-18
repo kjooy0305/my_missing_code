@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": [
+      { "text": "Study Room ", "color": "gold", "bold": true },
+      { "text": "— 학습용 데이터팩", "color": "gray", "bold": false }
+    ],
+    "pack_format": 61,
+    "supported_formats": { "min_inclusive": 48, "max_inclusive": 9999 }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "item.study.magic_wand": "번개 지팡이",
+  "item.study.soul_sword": "영혼검",
+  "item.study.study_lamp": "마법 램프",
+  "entity.study.watcher": "고대의 감시자",
+  "biome.study.study_plains": "수정 평원",
+  "dimension.study.study_void": "학습의 공허",
+
+  "study.msg.welcome": "학습실에 어서 오세요",
+  "study.msg.level_up": "레벨 상승",
+  "study.stat.str": "힘",
+  "study.stat.dex": "민첩",
+  "study.stat.int": "지능",
+  "study.class.warrior": "전사",
+  "study.class.archer": "궁수",
+  "study.class.mage": "마법사"
+}
